@@ -1,0 +1,156 @@
+{
+ "key_at": [
+  [
+   "claim",
+   "HURTING",
+   1
+  ],
+  [
+   "age12",
+   "12",
+   1
+  ],
+  [
+   "friend",
+   "SMALLER",
+   1
+  ],
+  [
+   "tackle",
+   "KNEE",
+   1
+  ],
+  [
+   "chain",
+   "STUPID",
+   1
+  ],
+  [
+   "chain",
+   "LESSON",
+   1
+  ],
+  [
+   "striking",
+   "STRIKING",
+   1
+  ],
+  [
+   "distance",
+   "DISTANCE",
+   1
+  ],
+  [
+   "same",
+   "HURT",
+   1
+  ],
+  [
+   "love",
+   "PROTECT",
+   1
+  ]
+ ],
+ "show": {},
+ "variants": {
+  "A": {
+   "hook": {
+    "lead": [
+     "FIGHTERS ARE THE LEAST"
+    ],
+    "word": "VIOLENT.",
+    "on": [
+     "VIOLENT",
+     1
+    ],
+    "until": [
+     "PEOPLE",
+     2
+    ]
+   },
+   "card": {
+    "word": "FOLLOW",
+    "from": [
+     "DROP",
+     1
+    ]
+   }
+  },
+  "B": {
+   "hook": {
+    "lead": [],
+    "word": "WEIRD.",
+    "on": [
+     "WEIRD",
+     1
+    ],
+    "until": [
+     "PEOPLE",
+     1
+    ]
+   },
+   "card": {
+    "word": "FOLLOW",
+    "from": [
+     "DROP",
+     1
+    ]
+   }
+  },
+  "C": {
+   "hook": {
+    "lead": [
+     "PEOPLE THINK FIGHTERS",
+     "LIKE"
+    ],
+    "word": "HURTING.",
+    "on": [
+     "HURTING",
+     1
+    ],
+    "until": [
+     "THE",
+     1
+    ]
+   },
+   "card": {
+    "word": "FOLLOW",
+    "from": [
+     "DROP",
+     1
+    ]
+   }
+  }
+ },
+ "loop_lead_max": 1.0,
+ "open": {
+  "A": {
+   "type": "zoom"
+  },
+  "B": {
+   "type": "card",
+   "lines": [
+    {
+     "t": "TOLD SOMEONE",
+     "c": "ink",
+     "px": 120
+    },
+    {
+     "t": "YOU TRAIN?",
+     "c": "ink",
+     "px": 120
+    },
+    {
+     "t": "WEIRD.",
+     "c": "red",
+     "px": 290
+    }
+   ]
+  },
+  "C": {
+   "type": "ring"
+  }
+ },
+ "caption_ink": "dark",
+ "broll": []
+}
