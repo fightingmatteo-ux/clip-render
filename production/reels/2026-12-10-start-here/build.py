@@ -23,7 +23,7 @@ REEL = {
     # v3 (2026-12-11, reviewer team): the text now ADDS to what he says instead of repeating it (his own rule)
     "hooks": {
         "A": {"lead": ["YOU'LL PROBABLY NEVER"], "word": "FIGHT.", "on": ("FIGHT", 1), "until": ("MOST", 1)},
-        "B": {"lead": ["NEVER FIGHTING.", "STILL GETTING"], "word": "PUNCHED", "on": ("PUNCHED", 1), "until": ("BECAUSE", 1)},   # reads as a sentence on mute
+        "B": {"lead": ["NEVER FIGHTING. STILL GETTING"], "word": "PUNCHED", "on": ("PUNCHED", 1), "until": ("BECAUSE", 1)},   # reads as a sentence on mute
         "C": {"lead": ["PADS TO MY STOMACH:"], "word": "BURN.", "on": ("BURN", 1), "until": ("ONE", 1)},
     },
     # keywords, per occurrence: (segment, word, k-th time in that segment). Every other NEVER/FIGHT/BURN stays plain.
@@ -160,7 +160,7 @@ fill = {"ED_CSS": css, "ED_JS": js, "ED_HTML_CAPS": ed["caps"], "ED_HTML_CAPS_BA
         "HOOK_SIZE": str(hook_size), "BEHIND_TOP": str(behind_top), "TITLE_END": f"{title_end:.3f}",
         "HEAD_SWAP": f"{swap:.3f}", "FRONT_DUR": f"{title_end - swap:.3f}", "HEAD_SFX": f"{swap - 0.09:.3f}",
         "CAP_TOP": "330", "BACK_TOP": "0",
-        "OPEN_HTML": "<style>" + OPEN_CSS + TAG_CSS + "</style>" + OPENING[V]["html"] + TAG_HTML, "OPEN_JS": OPENING[V]["js"] + " " + TAG_JS}
+        "OPEN_HTML": "<style>" + OPEN_CSS + TAG_CSS + ("#title .lead { font-size: 56px; }" if V == "B" else "") + "</style>" + OPENING[V]["html"] + TAG_HTML, "OPEN_JS": OPENING[V]["js"] + " " + TAG_JS}
 _plan = json.loads(ed["plan"])
 events = {"variant": V, "duration": d["duration"], "open": {"A": "zoom", "B": "clip", "C": "clip"}[V], "hook_punch": round(swap, 3), "title_end": round(title_end, 3),
           "cards": [{"t0": round(a, 3), "t1": round(b, 3), "word": kw, "slam": kw in REEL["slam"],
