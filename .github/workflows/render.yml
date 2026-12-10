@@ -38,14 +38,20 @@ jobs:
           python-version: "3.12"
       - name: system packages
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-liberation fonts-noto-color-emoji fonts-noto-core
+          for i in 1 2 3 4; do
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-liberation fonts-noto-color-emoji fonts-noto-core && break
+            echo "apt failed, retry $i"; sleep 20
+          done
+          ffmpeg -version | head -1
       - name: python deps
         run: python -m pip install -q numpy
       - name: inputs
         run: |
-          gh release download "${{ inputs.tag }}" --pattern "aroll_${{ matrix.v }}.mp4" --dir "production/reels/${{ inputs.reel }}/assets/media"
-          ls -la "production/reels/${{ inputs.reel }}/assets/media"
+          for i in 1 2 3 4 5; do
+            gh release download "${{ inputs.tag }}" --clobber --pattern "aroll_${{ matrix.v }}.mp4" --dir "production/reels/${{ inputs.reel }}/assets/media" && break
+            echo "download failed, retry $i"; sleep 20
+          done
+          test -s "production/reels/${{ inputs.reel }}/assets/media/aroll_${{ matrix.v }}.mp4"
       - name: node deps
         working-directory: production/reels/${{ inputs.reel }}
         run: npm i --silent
