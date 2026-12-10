@@ -1,0 +1,53 @@
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      reel:
+        description: reel folder under production/reels
+        required: true
+        default: 2026-12-10-start-here
+      tag:
+        description: release tag holding aroll_<V>.mp4
+        required: true
+        default: inputs-1
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        v: [A, B, C]
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: system packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-liberation fonts-noto-color-emoji fonts-noto-core
+      - name: inputs
+        run: |
+          gh release download "${{ inputs.tag }}" --pattern "aroll_${{ matrix.v }}.mp4" --dir "production/reels/${{ inputs.reel }}/assets/media"
+          ls -la "production/reels/${{ inputs.reel }}/assets/media"
+      - name: node deps
+        working-directory: production/reels/${{ inputs.reel }}
+        run: npm i --silent
+      - name: render
+        working-directory: production/reels/${{ inputs.reel }}
+        run: bash make.sh ${{ matrix.v }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: render-${{ matrix.v }}
+          path: media/${{ inputs.reel }}/*.mp4
+          retention-days: 3
