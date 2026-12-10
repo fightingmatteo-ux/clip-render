@@ -91,7 +91,7 @@ OPENING = {
           "js": 'tl.to("#open-b", { opacity: 0, filter: "blur(10px)", duration: 0.1 }, 0.95);'},
     "C": {"html": ('<div id="open-c" class="clip" data-start="0" data-duration="1.2" data-track-index="9"><div class="ol ob">TRAIN.</div><div class="ol or">NEVER</div><div class="ol or">FIGHT.</div></div>'
                    '<audio id="open-sfx" src="assets/sfx/ed/whoom.wav" data-start="0.9" data-duration="0.6" data-track-index="27" data-volume="0.4"></audio>'),
-          "js": 'tl.fromTo("#open-c .ol", { scale: 1.1 }, { scale: 1, duration: 0.5, ease: "expo.out", stagger: 0.06 }, 0); tl.to("#open-c", { xPercent: -105, filter: "blur(22px)", duration: 0.17, ease: "power3.in" }, 1.0);'},
+          "js": 'tl.fromTo("#open-c .ol", { scale: 1.04 }, { scale: 1, duration: 0.5, ease: "expo.out", stagger: 0.06 }, 0); tl.to("#open-c", { xPercent: -105, filter: "blur(22px)", duration: 0.17, ease: "power3.in" }, 1.0);'},
 }
 OPEN_CSS = """
 #open-b { position: absolute; left: 0; right: 0; top: %dpx; z-index: 40; text-align: center; font-family: "Geist", sans-serif; font-weight: 800;
