@@ -78,6 +78,7 @@ def phrases(words, keys, gap=0.22, maxw=4):
             ki = next((j for j, x in enumerate(cur) if x["w"] in keys), None)
             after_key = 0 if ki is None else len(cur) - 1 - ki
             brk = (w["s"] - prev["e"] > gap or len(cur) >= maxw or prev["seg"] != w["seg"]
+                   or prev.get("br") != w.get("br")      # never one phrase half on a cutaway, half on him (white text on the white wall)
                    or (w["w"] in BREAK_BEFORE and len(cur) >= 2)
                    or (ki is not None and (w["w"] in keys or after_key >= 2)))
             if brk:
@@ -127,6 +128,8 @@ def build(d, keys=(), cards=(), hide=(), fix=None, slam=(), dip=None, title_end=
 
     # ---- captions over the face ----
     face_words = [w for w in words if not in_span(w["s"], cards) and not in_span(w["s"], hide)]
+    for w in face_words:
+        w["br"] = in_span(w["s"], broll)
     nkey = 0
     for pi, ph in enumerate(phrases(face_words, keys)):
         pid = f"ph{pi}"
@@ -148,7 +151,7 @@ def build(d, keys=(), cards=(), hide=(), fix=None, slam=(), dip=None, title_end=
         layer = "front"
         on_broll = in_span(ph[0]["s"], broll)
         if keyh and not on_broll:
-            layer = "back" if behind and nkey % 2 == 1 else "front"
+            layer = "back" if behind and nkey % 2 == 1 and not tail else "front"
             nkey += 1
         cls = "ed-ph" + (" ed-split" if keyh else "") + (" ed-onbr" if on_broll else "")
         kbase = 220 if layer == "back" else 176                      # long keywords shrink to fit the frame (UNCOMFORTABLE wrapped at 176 px)
@@ -164,7 +167,7 @@ def build(d, keys=(), cards=(), hide=(), fix=None, slam=(), dip=None, title_end=
             if y is not None:
                 style = f' style="top:{max(260, int(y))}px;bottom:auto;height:440px"'
         (back_html if layer == "back" else caps_html).append(f'<div id="{pid}" class="{cls}"{style}>{inner}</div>')
-        plan["phrases"].append({"id": pid, "t0": ph[0]["s"], "end": ph[-1]["e"], "words": pw, "layer": layer})
+        plan["phrases"].append({"id": pid, "t0": ph[0]["s"], "end": ph[-1]["e"], "words": pw, "layer": layer, "br": bool(on_broll)})
         sfx.append(("tick", ph[0]["s"] - TICK_LEAD, 0.22))
     for a, b in zip(plan["phrases"], plan["phrases"][1:] + [None]):
         nxt = b["t0"] if b else d["duration"]
@@ -173,6 +176,12 @@ def build(d, keys=(), cards=(), hide=(), fix=None, slam=(), dip=None, title_end=
             a["t1"] = min(card_next - 0.02, a["end"] + 0.7)
         else:                  # crossfade: start dissolving as the next phrase starts focusing in
             a["t1"] = min(nxt + 0.03, a["end"] + 0.7)
+        for b0, b1, *_ in broll:
+            if a["br"] and b0 <= a["t0"] < b1:
+                a["t1"] = min(a["t1"], b1 - 0.02)            # gone when the cutaway ends
+            elif not a["br"] and a["t0"] < b0 < a["t1"]:
+                a["t1"] = b0 - 0.02                          # gone when a cutaway starts
+        a.pop("br", None)
 
     # ---- white quote cards ----
     for ci, (t0, t1, kw) in enumerate(cards):
@@ -202,8 +211,13 @@ def build(d, keys=(), cards=(), hide=(), fix=None, slam=(), dip=None, title_end=
                 sfx.append(("sub", keyw["s"] + 0.04, 0.5))
         for w in after:
             a_html.append(sp(w, j)); cwords.append({"id": f"{cid}w{j}", "s": w["s"], "key": False}); j += 1
+        endcard = t1 >= d["duration"] - 0.05
+        if endcard and keyw:
+            for cw_ in cwords:
+                if not cw_.get("key") and cw_["s"] > keyw["s"]:
+                    cw_["s"] = min(cw_["s"], keyw["s"] + 0.32)       # the loop words are readable before the reel restarts
         cards_html.append(
-            f'<div id="{cid}" class="clip ed-card" data-start="{t0:.3f}" data-duration="{t1 - t0:.3f}" data-track-index="6">'
+            f'<div id="{cid}" class="clip ed-card{" ed-endcard" if endcard else ""}" data-start="{t0:.3f}" data-duration="{t1 - t0:.3f}" data-track-index="6">'
             f'<div class="ed-cardbox"><div class="ed-cardlead">{" ".join(b_html)}</div>{k_html}'
             f'<div class="ed-cardtail">{" ".join(a_html)}</div></div></div>')
         plan["cards"].append({"id": cid, "t0": t0, "t1": t1, "words": cwords})

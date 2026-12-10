@@ -20,14 +20,14 @@ import plan  # noqa: E402
 REEL = {
     # per variant: the hook title (the speaker 2026-12-10): A "NOT TRAINING TO FIGHT", B "NEVER GOING TO FIGHT?", C "TRAIN. NEVER FIGHT."
     # lead = small lines on frame 0; word = the big word behind his head that flies forward when he SAYS `on`.
+    # v3 (2026-12-11, reviewer team): the text now ADDS to what he says instead of repeating it (his own rule)
     "hooks": {
-        "A": {"lead": ["NOT TRAINING", "TO"], "word": "FIGHT.", "on": ("FIGHT", 1), "until": ("MOST", 1)},
-        "B": {"lead": ["NEVER GOING TO"], "word": "FIGHT?", "on": ("FIGHT", 1), "until": ("BECAUSE", 1)},
-        "C": {"lead": [], "word": "FIGHT.", "on": ("FIGHT", 1), "until": ("MOST", 1)},
+        "A": {"lead": ["YOU'LL PROBABLY NEVER"], "word": "FIGHT.", "on": ("FIGHT", 1), "until": ("MOST", 1)},
+        "B": {"lead": ["NEVER GOING TO FIGHT?"], "word": "PUNCHED", "on": ("PUNCHED", 1), "until": ("BECAUSE", 1)},
+        "C": {"lead": ["MY COACH IN THAILAND:"], "word": "BURN.", "on": ("BURN", 1), "until": ("MOST", 1)},
     },
     # keywords, per occurrence: (segment, word, k-th time in that segment). Every other NEVER/FIGHT/BURN stays plain.
-    "key_at": [("L12", "NEVER", 1), ("L12", "FIGHT", 1), ("L3", "UNCOMFORTABLE", 1),
-               ("L6", "FIGHT", 1), ("L7", "ANYWAYS", 1)],
+    "key_at": [("L12", "NEVER", 1), ("L12", "FIGHT", 1), ("L3", "UNCOMFORTABLE", 1), ("L7", "NEVER", 1)],
     "show": {},                         # captions are the transcription, word for word
     "fx": {"NEVER": "impact", "FIGHT": "jab", "UNCOMFORTABLE": "freeze", "BURN": "impact"},   # each keyword moves like its meaning
     "card_word": "FOLLOW",              # the CTA card: from DROP to the end of the CTA segment
@@ -43,7 +43,7 @@ SEG = {i: x["name"] for i, x in enumerate(d["segments"])}
 LAST = len(d["segments"]) - 1
 # Whisper puts a sliver of the next word into a cut: keep only the lead-in word(s) in the last (loop) segment, and
 # drop the stuttered first "that," of "and that, that never left"
-d["words"] = [w for w in d["words"] if not (w["seg"] == LAST and w["w"] not in ("HERE'S", "WHY", "SO", "BECAUSE"))]
+d["words"] = [w for w in d["words"] if not (w["seg"] == LAST and w["w"] not in ("HERE'S", "WHY", "SO", "BECAUSE", "HE", "WOULD", "SAY"))]
 for i, w in enumerate(d["words"]):
     if SEG[w["seg"]] == "L7" and w["w"] == "THAT" and d["words"][i + 1]["w"] == "THAT":
         d["words"].pop(i)
@@ -59,11 +59,11 @@ def W(ref):
 
 
 def Wseg(seg, word, k=1):
-    return [w for w in WORDS if SEG[w["seg"]] == seg and w["o"] == word][k - 1]["s"]
+    return [w for w in WORDS if SEG[w["seg"]].startswith(seg) and w["o"] == word][k - 1]["s"]
 
 
 def seg_end(seg):
-    return next(x["end"] for x in d["segments"] if x["name"] == seg)
+    return next(x["end"] for x in d["segments"] if x["name"].startswith(seg))
 
 
 # keywords exactly where the speaker asked: rename every other occurrence of a keyed word out of the key set
@@ -72,18 +72,21 @@ seen = {}
 for w in WORDS:
     if w["o"] in KEYSET:
         k = seen[(w["seg"], w["o"])] = seen.get((w["seg"], w["o"]), 0) + 1
-        if (SEG[w["seg"]], w["o"], k) not in REEL["key_at"]:
+        if (SEG[w["seg"]].rstrip("c"), w["o"], k) not in REEL["key_at"]:
             w["w"] = w["o"] + "~"
-SHOW = {**{x + "~": x for x in KEYSET}, **REEL["show"]}
+SHOW = {**{x + "~": x.lower() for x in KEYSET}, **REEL["show"]}
 
 
 hook = REEL["hooks"][V]
 title_end = W(hook["until"]) - 0.06
 swap = W(hook["on"]) - 0.02
 lead_s = min(w["s"] for w in WORDS if w["seg"] == LAST)
-# two white cards: the coach's quote (slams on BURN), and the CTA. The CTA card now runs to the very last frame with the
-# loop lead-in ("here's why" / "so" / "because") written on it: 0.3-0.6 s of face after the card read as a glitch (the speaker 2026-12-11)
+# three white cards: the coach's quote (slams on BURN), "I show up ANYWAYS", and the CTA. The CTA card runs to the very
+# last frame with the loop lead-in written on it (0.3-0.6 s of face after the card read as a glitch, the speaker 2026-12-11)
+_l7 = [w for w in WORDS if SEG[w["seg"]] == "L7"]
+_show = next(i for i, w in enumerate(_l7) if w["o"] == "SHOW")
 cards = [(Wseg("L45", "JUST") - 0.06, seg_end("L45") - 0.08, "BURN"),
+         (_l7[_show - 1]["s"] - 0.06, seg_end("L7") - 0.08, "ANYWAYS"),
          (W(("DROP", 1)) - 0.06, d["duration"], REEL["card_word"])]
 head = lambda t: cutout.head_top(FG, t) or 660  # noqa: E731
 # hook word: sized to fit, placed so his head hides ~40% of it until it flies forward
@@ -94,15 +97,16 @@ behind_top = min(head(t) for t in (0.0, swap / 2, swap)) - int(127 * hook_size /
 # ---- three openings that look different in frame 0 (STATUS 13: lookalike hooks compete). the speaker 2026-12-10: "stronger visual hook".
 # A: pull-back from a tight punch-in on his face.  B: ringside footage with the big word already in place, then to him.
 # C: a white typographic card (TRAIN. / NEVER / FIGHT.), then a whip to him.  Same words as the spoken hook, nothing new.
+OPEN_CLIP = {"B": "pads", "C": "coach"}       # B and C open on ~1 s of his own pad work with the big word on it, then cut to him
+def _clip_open():
+    return {"html": ('<div id="open-b" class="clip" data-start="0" data-duration="1.05" data-track-index="9">' + hook["word"] + '</div>'
+                     '<audio id="open-sfx" src="assets/sfx/ed/whoom.wav" data-start="0.85" data-duration="0.6" data-track-index="27" data-volume="0.4"></audio>'),
+            "js": ('tl.set("#title .lead", { color: "#fff", textShadow: "0 2px 14px rgba(0,0,0,.7)" }, 0); tl.to("#open-b", { opacity: 0, filter: "blur(10px)", duration: 0.1 }, 0.95); '
+                   'tl.set("#title .lead", { color: "#0B0B0D", textShadow: "0 0 16px rgba(255,255,255,.75)" }, 1.05);')}
 OPENING = {
     "A": {"html": '<audio id="open-sfx" src="assets/sfx/ed/sub.wav" data-start="0" data-duration="1.4" data-track-index="27" data-volume="0.5"></audio>',
-          "js": 'tl.fromTo("#cam", { scale: 1.55, transformOrigin: "50% 38%" }, { scale: 1, duration: 0.95, ease: "expo.out" }, 0); tl.set("#cam", { transformOrigin: "50% 50%" }, 1.0);'},
-    "B": {"html": ('<div id="open-b" class="clip" data-start="0" data-duration="1.05" data-track-index="9">' + hook["word"] + '</div>'
-                   '<audio id="open-sfx" src="assets/sfx/ed/whoom.wav" data-start="0.85" data-duration="0.6" data-track-index="27" data-volume="0.4"></audio>'),
-          "js": 'tl.set("#title .lead", { color: "#fff", textShadow: "0 2px 14px rgba(0,0,0,.6)" }, 0); tl.to("#open-b", { opacity: 0, filter: "blur(10px)", duration: 0.1 }, 0.95); tl.set("#title .lead", { color: "#0B0B0D", textShadow: "0 0 16px rgba(255,255,255,.75)" }, 1.05);'},
-    "C": {"html": ('<div id="open-c" class="clip" data-start="0" data-duration="1.2" data-track-index="9"><div class="ol ob">TRAIN.</div><div class="ol or">NEVER</div><div class="ol or">FIGHT.</div></div>'
-                   '<audio id="open-sfx" src="assets/sfx/ed/whoom.wav" data-start="0.9" data-duration="0.6" data-track-index="27" data-volume="0.4"></audio>'),
-          "js": 'tl.fromTo("#open-c .ol", { scale: 1.04 }, { scale: 1, duration: 0.5, ease: "expo.out", stagger: 0.06 }, 0); tl.to("#open-c", { xPercent: -105, filter: "blur(22px)", duration: 0.17, ease: "power3.in" }, 1.0);'},
+          "js": 'tl.fromTo("#cam", { scale: 1.3, transformOrigin: "50% 40%" }, { scale: 1, duration: 0.9, ease: "expo.out" }, 0); tl.set("#cam", { transformOrigin: "50% 50%" }, 1.0);'},
+    "B": _clip_open(), "C": _clip_open(),
 }
 OPEN_CSS = """
 #title .lead { color: #0B0B0D; text-shadow: 0 0 16px rgba(255,255,255,.75), 0 0 3px rgba(255,255,255,.6); }
@@ -115,16 +119,15 @@ OPEN_CSS = """
 
 # cutaways: make_broll.py-style work/broll.json ({name: {start, dur}}, files assets/media/b_<name>.mp4), if the reel has any
 # line 6: the speaker's own Muay Thai footage, corner stool only, no fighting, 1.1 s on "before my first fight"
-# plus his own pad work in Thailand ("pads chaiya.MOV", Drive), full screen, real speed (the speaker 2026-12-11: "more b-roll of me hitting stuff")
-broll = {"coach": {"start": round(Wseg("L45", "ONE") - 0.12, 3), "dur": 1.8},        # "one of my first coaches in Thailand"
-         "stool": {"start": round(W(("BEFORE", 1)) - 0.12, 3), "dur": 1.1},
-         "kick": {"start": round(Wseg("L6", "SHOWED") - 0.12, 3), "dur": 1.3},        # "showed up and trained"
-         "pads": {"start": round(Wseg("L8", "FIGHTING") - 0.12, 3), "dur": 1.2}}      # "fighting, and what it does..."
-if V == "B":
-    broll["ring"] = {"start": 0.0, "dur": 1.05}      # B opens on the corner of the ring (his own footage, nobody fighting)
+# his own pad work in Thailand ("pads chaiya.MOV", Drive; iPhone HDR, tone-mapped to SDR), full screen, real speed
+MID = "pads" if V == "C" else "coach"          # C already opened on the coach clip
+broll = {MID: {"start": round(Wseg("L45", "ONE") - 0.12, 3), "dur": 1.2 if MID == "pads" else 1.8},     # "one of my first coaches in Thailand"
+         "kick": {"start": round(Wseg("L7", "EVERYTHING") - 0.12, 3), "dur": 1.3}}                        # "everything I work for"
+if V in OPEN_CLIP:
+    broll["open_" + OPEN_CLIP[V]] = {"start": 0.0, "dur": 1.05}
 # a small place tag slides in over the coach footage
-TAG_T = broll["coach"]["start"] + 0.25
-TAG_HTML = (f'<div id="tag" class="clip" data-start="{TAG_T:.3f}" data-duration="{broll["coach"]["dur"] - 0.3:.3f}" data-track-index="8">'
+TAG_T = broll[MID]["start"] + 0.25
+TAG_HTML = (f'<div id="tag" class="clip" data-start="{TAG_T:.3f}" data-duration="{broll[MID]["dur"] - 0.3:.3f}" data-track-index="8">'
             '<span class="dot"></span>THAILAND</div>')
 TAG_CSS = """
 #tag { position: absolute; left: 70px; top: 1330px; z-index: 30; font-family: "Geist", sans-serif; font-weight: 700; font-size: 46px; letter-spacing: 0.08em;
@@ -132,7 +135,7 @@ TAG_CSS = """
 #tag .dot { width: 18px; height: 18px; border-radius: 50%; background: #E8112D; display: inline-block; }
 """
 TAG_JS = (f'tl.fromTo("#tag", {{ x: -60, opacity: 0, filter: "blur(8px)" }}, {{ x: 0, opacity: 1, filter: "blur(0px)", duration: 0.3, ease: "expo.out" }}, {TAG_T:.3f}); '
-          f'tl.to("#tag", {{ opacity: 0, duration: 0.15 }}, {TAG_T + broll["coach"]["dur"] - 0.5:.3f});')
+          f'tl.to("#tag", {{ opacity: 0, duration: 0.15 }}, {TAG_T + broll[MID]["dur"] - 0.5:.3f});')
 broll_html, broll_spans = plan.broll_html(broll)
 ed = plan.build(d, keys=set(REEL["key_at"][i][1] for i in range(len(REEL["key_at"]))), cards=cards, slam=set(REEL["slam"]), fx=REEL["fx"], fix=SHOW,
                 hide=[(0, title_end)], title_end=title_end, back_top=lambda t: head(t) - 235, broll=broll_spans,
@@ -158,7 +161,7 @@ fill = {"ED_CSS": css, "ED_JS": js, "ED_HTML_CAPS": ed["caps"], "ED_HTML_CAPS_BA
         "CAP_TOP": "330", "BACK_TOP": "0",
         "OPEN_HTML": "<style>" + OPEN_CSS + TAG_CSS + "</style>" + OPENING[V]["html"] + TAG_HTML, "OPEN_JS": OPENING[V]["js"] + " " + TAG_JS}
 _plan = json.loads(ed["plan"])
-events = {"variant": V, "duration": d["duration"], "open": {"A": "zoom", "B": "ring", "C": "card"}[V], "hook_punch": round(swap, 3), "title_end": round(title_end, 3),
+events = {"variant": V, "duration": d["duration"], "open": {"A": "zoom", "B": "clip", "C": "clip"}[V], "hook_punch": round(swap, 3), "title_end": round(title_end, 3),
           "cards": [{"t0": round(a, 3), "t1": round(b, 3), "word": kw, "slam": kw in REEL["slam"],
                      "key_t": next((w["s"] for c in _plan["cards"] if abs(c["t0"] - a) < 1e-3 for w in c["words"] if w.get("key")), None)} for a, b, kw in cards],
           "broll": broll, "keys": [{"t": w["s"], "fx": w.get("fx")} for ph in _plan["phrases"] for w in ph["words"] if w.get("key")],

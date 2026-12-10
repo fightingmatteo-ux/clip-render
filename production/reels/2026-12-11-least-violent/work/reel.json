@@ -16,28 +16,13 @@
    1
   ],
   [
-   "tackle",
-   "KNEE",
-   1
-  ],
-  [
    "chain",
    "STUPID",
    1
   ],
   [
-   "chain",
-   "LESSON",
-   1
-  ],
-  [
    "striking",
    "STRIKING",
-   1
-  ],
-  [
-   "distance",
-   "DISTANCE",
    1
   ],
   [
@@ -56,7 +41,7 @@
   "A": {
    "hook": {
     "lead": [
-     "FIGHTERS ARE THE LEAST"
+     "PEOPLE THINK FIGHTERS ARE"
     ],
     "word": "VIOLENT.",
     "on": [
@@ -78,7 +63,9 @@
   },
   "B": {
    "hook": {
-    "lead": [],
+    "lead": [
+     "TOLD SOMEONE YOU TRAIN?"
+    ],
     "word": "WEIRD.",
     "on": [
      "WEIRD",
@@ -100,12 +87,12 @@
   "C": {
    "hook": {
     "lead": [
-     "PEOPLE THINK FIGHTERS",
-     "LIKE"
+     "HE WANTED TO FIGHT",
+     "MY SMALLER FRIEND."
     ],
-    "word": "HURTING.",
+    "word": "INSTEAD.",
     "on": [
-     "HURTING",
+     "INSTEAD",
      1
     ],
     "until": [
@@ -128,27 +115,12 @@
    "type": "zoom"
   },
   "B": {
-   "type": "card",
-   "lines": [
-    {
-     "t": "TOLD SOMEONE",
-     "c": "ink",
-     "px": 120
-    },
-    {
-     "t": "YOU TRAIN?",
-     "c": "ink",
-     "px": 120
-    },
-    {
-     "t": "WEIRD.",
-     "c": "red",
-     "px": 290
-    }
-   ]
+   "type": "clip",
+   "name": "kick"
   },
   "C": {
-   "type": "ring"
+   "type": "clip",
+   "name": "coach"
   }
  },
  "caption_ink": "dark",
@@ -160,7 +132,23 @@
     1
    ],
    "dur": 1.3,
-   "lead": 0.12
+   "lead": 0.12,
+   "only": [
+    "A",
+    "C"
+   ]
+  },
+  {
+   "name": "pads",
+   "at": [
+    "STRIKING",
+    1
+   ],
+   "dur": 1.2,
+   "lead": 0.12,
+   "only": [
+    "B"
+   ]
   },
   {
    "name": "coach",
@@ -169,7 +157,52 @@
     1
    ],
    "dur": 1.8,
-   "lead": 0.12
+   "lead": 0.12,
+   "only": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "name": "pads",
+   "at": [
+    "COMBAT",
+    1
+   ],
+   "dur": 1.2,
+   "lead": 0.12,
+   "only": [
+    "C"
+   ]
   }
+ ],
+ "cards": [
+  {
+   "take": "fightme",
+   "word": "FIGHT",
+   "slam": true
+  },
+  {
+   "take": "chain",
+   "from": "LESSON",
+   "word": "GYM"
+  },
+  {
+   "take": "distance",
+   "word": "NEVER"
+  }
+ ],
+ "fx": {
+  "HURTING": "impact",
+  "HURT": "impact",
+  "STUPID": "freeze",
+  "STRIKING": "jab"
+ },
+ "drop": [
+  [
+   "tackle",
+   "WITH",
+   1
+  ]
  ]
 }

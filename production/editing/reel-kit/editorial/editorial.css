@@ -32,3 +32,6 @@
 #ed-dip, #ed-flash { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
 #ed-dip { background: #000; }
 #ed-flash { background: #fff; }
+
+/* the CTA card that runs to the last frame: the loop lead-in ("here's why") sits under the keyword, big, in ink */
+.ed-endcard .ed-cardtail { text-align: left; font-weight: 800; font-size: 118px; line-height: 1.0; letter-spacing: -0.045em; margin-top: 14px; }

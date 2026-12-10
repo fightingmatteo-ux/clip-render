@@ -10,7 +10,10 @@ reel.json:  key_at   [[take, TOKEN, k-th time in that take]]  keywords exactly w
                          {"type":"ring"}                          1 s of b-roll (assets/media/b_ring.mp4) with the big word on it, then him
                          {"type":"card","lines":[{"t":"TOLD SOMEONE","c":"ink","px":120},{"t":"WEIRD.","c":"red","px":290}]}   white typographic card
             caption_ink  "dark" on a light wall (white captions vanish on it); b-roll phrases stay white
-            broll    [{name, at:[TOKEN,k], dur, lead}]   optional cutaways, clips at assets/media/b_<name>.mp4 (<= 1.1 s, shows the line)
+            broll    [{name, at:[TOKEN,k], dur, lead, only:["A"]}]   cutaways, clips at assets/media/b_<name>.mp4 (SDR bt709 only: HDR clips hide captions)
+            cards    [{take, from: TOKEN (default: the take's first word), word: KEYWORD, slam}]   white quote cards on a take, in every variant that has it
+            fx       {TOKEN: effect}   keyword effects (plan.FX names)
+            open.<V> may also be {"type":"clip","name":"kick"}: ~1 s of assets/media/b_open_<name>.mp4 with the big word on it, then him
 Worked example: production/reels/2026-12-10-start-here/build.py.
 """
 import json
@@ -32,6 +35,9 @@ segspan = {i: (x["start"], x["end"]) for i, x in enumerate(d["segments"])}
 
 # Whisper leaks a sliver of the neighbouring word into a cut: drop words that only just touch their segment
 d["words"] = [w for w in d["words"] if w["e"] - segspan[w["seg"]][0] > 0.09 and segspan[w["seg"]][1] - w["s"] > 0.06]
+for take, token, k in REEL.get("drop", []):        # a caption word Whisper placed in a take where it is not spoken
+    hit = [w for w in d["words"] if SEG[w["seg"]] == take and w["w"] == token]
+    if len(hit) >= k: d["words"].remove(hit[k - 1])
 WORDS = d["words"]
 for w in WORDS:
     w["o"] = w["w"]
@@ -50,16 +56,23 @@ for w in WORDS:
         k = seen[(w["seg"], w["o"])] = seen.get((w["seg"], w["o"]), 0) + 1
         if [SEG[w["seg"]], w["o"], k] not in KEYS:
             w["w"] = w["o"] + "~"
-SHOW = {**{x + "~": x for x in KEYSET}, **REEL.get("show", {})}
+SHOW = {**{x + "~": x.lower() for x in KEYSET}, **REEL.get("show", {})}
 
 hook = VI.get("hook") or {"lead": [], "word": "", "on": None, "until": None}
 title_end = (W(tuple(hook["until"])) - 0.06) if hook.get("until") else 0.0
 swap = (W(tuple(hook["on"])) - 0.02) if hook.get("on") and hook["word"] else 0.0
-cards = []
-if VI.get("card") and VI["card"].get("from"):
-    last = d["segments"][-1]       # a short last take is the loop lead-in: the card ends before it
-    lead_s = last["start"] if last["end"] - last["start"] < REEL.get("loop_lead_max", 1.0) and len(d["segments"]) > 1 else d["duration"]
-    cards = [(W(tuple(VI["card"]["from"])) - 0.06, d["duration"], VI["card"]["word"])]
+cards, slam = [], set()
+segname = {x["name"]: x for x in d["segments"]}
+for c in REEL.get("cards", []):                       # quote cards: from a word of a take to that take's end
+    sg = segname.get(c["take"])
+    if not sg: continue
+    ws = [w for w in WORDS if SEG[w["seg"]] == c["take"]]
+    first = next((w for w in ws if w["o"] == c["from"]), ws[0]) if c.get("from") else ws[0]
+    cards.append((first["s"] - 0.06, sg["end"] - 0.08, c["word"]))
+    if c.get("slam"): slam.add(c["word"])
+if VI.get("card") and VI["card"].get("from"):         # the CTA card runs to the last frame and carries the loop lead-in
+    cards.append((W(tuple(VI["card"]["from"])) - 0.06, d["duration"], VI["card"]["word"]))
+cards.sort()
 head = lambda t: cutout.head_top(FG, t) or 660  # noqa: E731
 word = hook["word"]
 hook_size = min(360, int(825 / ((0.62 if word.isupper() else 0.45) * max(1, len(word)))))  # capitals are wider; 825 px so the 1.26x punch stays in frame
@@ -67,6 +80,7 @@ behind_top = min(head(t) for t in (0.0, swap / 2, swap)) - int(127 * hook_size /
 
 broll = {}
 for b in REEL.get("broll", []):
+    if b.get("only") and V not in b["only"]: continue
     broll[b["name"]] = {"start": round(W(tuple(b["at"])) - b.get("lead", 0.12), 3), "dur": b.get("dur", 1.0)}
 
 # ---- the opening (frame 0 must differ between variants)
@@ -77,8 +91,8 @@ sfx = lambda f, t, v: f'<audio id="open-sfx" src="assets/sfx/ed/{f}.wav" data-st
 if op["type"] == "zoom":
     OPEN_HTML = sfx("sub", 0, 0.5)
     OPEN_JS = 'tl.fromTo("#cam", { scale: 1.55, transformOrigin: "50% 38%" }, { scale: 1, duration: 0.95, ease: "expo.out" }, 0); tl.set("#cam", { transformOrigin: "50% 50%" }, 1.0);'
-elif op["type"] == "ring":
-    broll["ring"] = {"start": 0.0, "dur": 1.05}
+elif op["type"] in ("ring", "clip"):
+    broll["ring" if op["type"] == "ring" else "open_" + op["name"]] = {"start": 0.0, "dur": 1.05}
     OPEN_HTML = f'<div id="open-b" class="clip" data-start="0" data-duration="1.05" data-track-index="9">{word}</div>' + sfx("whoom", 0.85, 0.4)
     OPEN_CSS += ('#open-b { position: absolute; left: 0; right: 0; top: %dpx; z-index: 40; text-align: center; font-family: "Geist", sans-serif; font-weight: 800; '
                  'font-size: %dpx; line-height: 0.8; letter-spacing: -0.065em; color: #E8112D; white-space: nowrap; text-shadow: 0 6px 18px rgba(0,0,0,.6); }\n' % (behind_top, hook_size))
@@ -93,7 +107,7 @@ elif op["type"] == "card":
     OPEN_JS = 'tl.fromTo("#open-c .ol", { scale: 1.04 }, { scale: 1, duration: 0.5, ease: "expo.out", stagger: 0.06 }, 0); tl.to("#open-c", { xPercent: -105, filter: "blur(22px)", duration: 0.17, ease: "power3.in" }, 1.0);'
 
 broll_html, broll_spans = plan.broll_html(broll)
-ed = plan.build(d, keys=KEYSET, cards=cards, slam=set(), fx={}, fix=SHOW,
+ed = plan.build(d, keys=KEYSET, cards=cards, slam=slam, fx=REEL.get("fx", {}), fix=SHOW,
                 hide=[(0, title_end)] if title_end else [], title_end=title_end, back_top=lambda t: head(t) - 235, broll=broll_spans)
 css, js = plan.install(".", bed_seconds=d["duration"] + 1)
 if REEL.get("caption_ink") == "dark":   # white captions disappear on a light wall: ink with a soft light halo, white again over b-roll
@@ -111,7 +125,7 @@ fill = {"ED_CSS": css, "ED_JS": js, "ED_HTML_CAPS": ed["caps"], "ED_HTML_CAPS_BA
         "CAP_TOP": "330", "BACK_TOP": "0", "OPEN_HTML": f"<style>{OPEN_CSS}</style>" + OPEN_HTML, "OPEN_JS": OPEN_JS}
 _plan = json.loads(ed["plan"])   # every moment the sound design needs (reel-kit/editorial/sound_design.py)
 events = {"variant": V, "duration": d["duration"], "open": op["type"], "hook_punch": round(swap, 3), "title_end": round(title_end, 3),
-          "cards": [{"t0": round(a, 3), "t1": round(b, 3), "word": kw, "slam": False,
+          "cards": [{"t0": round(a, 3), "t1": round(b, 3), "word": kw, "slam": kw in slam,
                      "key_t": next((w["s"] for c in _plan["cards"] if abs(c["t0"] - a) < 1e-3 for w in c["words"] if w.get("key")), None)} for a, b, kw in cards],
           "broll": broll, "keys": [{"t": w["s"], "fx": w.get("fx")} for ph in _plan["phrases"] for w in ph["words"] if w.get("key")],
           "segments": d["segments"]}
