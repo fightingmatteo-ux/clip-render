@@ -152,5 +152,24 @@
   }
  },
  "caption_ink": "dark",
- "broll": []
+ "broll": [
+  {
+   "name": "kick",
+   "at": [
+    "STRIKING",
+    1
+   ],
+   "dur": 1.3,
+   "lead": 0.12
+  },
+  {
+   "name": "coach",
+   "at": [
+    "COMBAT",
+    1
+   ],
+   "dur": 1.8,
+   "lead": 0.12
+  }
+ ]
 }

@@ -59,7 +59,7 @@ cards = []
 if VI.get("card") and VI["card"].get("from"):
     last = d["segments"][-1]       # a short last take is the loop lead-in: the card ends before it
     lead_s = last["start"] if last["end"] - last["start"] < REEL.get("loop_lead_max", 1.0) and len(d["segments"]) > 1 else d["duration"]
-    cards = [(W(tuple(VI["card"]["from"])) - 0.06, lead_s - 0.05, VI["card"]["word"])]
+    cards = [(W(tuple(VI["card"]["from"])) - 0.06, d["duration"], VI["card"]["word"])]
 head = lambda t: cutout.head_top(FG, t) or 660  # noqa: E731
 word = hook["word"]
 hook_size = min(360, int(825 / ((0.62 if word.isupper() else 0.45) * max(1, len(word)))))  # capitals are wider; 825 px so the 1.26x punch stays in frame
@@ -109,6 +109,13 @@ fill = {"ED_CSS": css, "ED_JS": js, "ED_HTML_CAPS": ed["caps"], "ED_HTML_CAPS_BA
         "HOOK_SIZE": str(hook_size), "BEHIND_TOP": str(behind_top), "TITLE_END": f"{title_end:.3f}",
         "HEAD_SWAP": f"{swap:.3f}", "FRONT_DUR": f"{max(0.1, title_end - swap):.3f}", "HEAD_SFX": f"{max(0, swap - 0.09):.3f}",
         "CAP_TOP": "330", "BACK_TOP": "0", "OPEN_HTML": f"<style>{OPEN_CSS}</style>" + OPEN_HTML, "OPEN_JS": OPEN_JS}
+_plan = json.loads(ed["plan"])   # every moment the sound design needs (reel-kit/editorial/sound_design.py)
+events = {"variant": V, "duration": d["duration"], "open": op["type"], "hook_punch": round(swap, 3), "title_end": round(title_end, 3),
+          "cards": [{"t0": round(a, 3), "t1": round(b, 3), "word": kw, "slam": False,
+                     "key_t": next((w["s"] for c in _plan["cards"] if abs(c["t0"] - a) < 1e-3 for w in c["words"] if w.get("key")), None)} for a, b, kw in cards],
+          "broll": broll, "keys": [{"t": w["s"], "fx": w.get("fx")} for ph in _plan["phrases"] for w in ph["words"] if w.get("key")],
+          "segments": d["segments"]}
+json.dump(events, open(f"work/events_{V}.json", "w", encoding="utf-8"), indent=1)
 src = open("work/template.html", encoding="utf-8").read()
 open("index.html", "w", encoding="utf-8").write(re.sub(r"\{\{(\w+)\}\}", lambda m: fill[m.group(1)], src))
 print(f"{V}: index.html built, {d['duration']:.1f}s, {len(json.loads(ed['plan'])['phrases'])} phrases, {len(cards)} cards, open={op['type']}")
