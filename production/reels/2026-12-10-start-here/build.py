@@ -23,11 +23,11 @@ REEL = {
     # v3 (2026-12-11, reviewer team): the text now ADDS to what he says instead of repeating it (his own rule)
     "hooks": {
         "A": {"lead": ["YOU'LL PROBABLY NEVER"], "word": "FIGHT.", "on": ("FIGHT", 1), "until": ("MOST", 1)},
-        "B": {"lead": ["NEVER GOING TO FIGHT?"], "word": "PUNCHED", "on": ("PUNCHED", 1), "until": ("BECAUSE", 1)},
-        "C": {"lead": ["MY COACH IN THAILAND:"], "word": "BURN.", "on": ("BURN", 1), "until": ("MOST", 1)},
+        "B": {"lead": ["NEVER FIGHTING.", "STILL GETTING"], "word": "PUNCHED", "on": ("PUNCHED", 1), "until": ("BECAUSE", 1)},   # reads as a sentence on mute
+        "C": {"lead": ["PADS TO MY STOMACH:"], "word": "BURN.", "on": ("BURN", 1), "until": ("ONE", 1)},
     },
     # keywords, per occurrence: (segment, word, k-th time in that segment). Every other NEVER/FIGHT/BURN stays plain.
-    "key_at": [("L12", "NEVER", 1), ("L12", "FIGHT", 1), ("L3", "UNCOMFORTABLE", 1), ("L7", "NEVER", 1)],
+    "key_at": [("L12", "NEVER", 1), ("L12", "FIGHT", 1), ("L3", "UNCOMFORTABLE", 1), ("L45", "STOMACH", 1), ("L45", "SCARED", 1), ("L7", "NEVER", 1)],
     "show": {},                         # captions are the transcription, word for word
     "fx": {"NEVER": "impact", "FIGHT": "jab", "UNCOMFORTABLE": "freeze", "BURN": "impact"},   # each keyword moves like its meaning
     "card_word": "FOLLOW",              # the CTA card: from DROP to the end of the CTA segment
@@ -85,7 +85,8 @@ lead_s = min(w["s"] for w in WORDS if w["seg"] == LAST)
 # last frame with the loop lead-in written on it (0.3-0.6 s of face after the card read as a glitch, the speaker 2026-12-11)
 _l7 = [w for w in WORDS if SEG[w["seg"]] == "L7"]
 _show = next(i for i, w in enumerate(_l7) if w["o"] == "SHOW")
-cards = [(Wseg("L45", "JUST") - 0.06, seg_end("L45") - 0.08, "BURN"),
+_dont = [w["s"] for w in WORDS if SEG[w["seg"]].startswith("L45") and w["o"] == "DON'T"]     # A/B say the second half too: that stays on his face
+cards = [(Wseg("L45", "HE") - 0.06, (_dont[0] if _dont else seg_end("L45")) - 0.08, "BURN"),
          (_l7[_show - 1]["s"] - 0.06, seg_end("L7") - 0.08, "ANYWAYS"),
          (W(("DROP", 1)) - 0.06, d["duration"], REEL["card_word"])]
 head = lambda t: cutout.head_top(FG, t) or 660  # noqa: E731
@@ -105,7 +106,7 @@ def _clip_open():
                    'tl.set("#title .lead", { color: "#0B0B0D", textShadow: "0 0 16px rgba(255,255,255,.75)" }, 1.05);')}
 OPENING = {
     "A": {"html": '<audio id="open-sfx" src="assets/sfx/ed/sub.wav" data-start="0" data-duration="1.4" data-track-index="27" data-volume="0.5"></audio>',
-          "js": 'tl.fromTo("#cam", { scale: 1.3, transformOrigin: "50% 40%" }, { scale: 1, duration: 0.9, ease: "expo.out" }, 0); tl.set("#cam", { transformOrigin: "50% 50%" }, 1.0);'},
+          "js": 'tl.fromTo("#cam", { scale: 1.3, transformOrigin: "50% 40%" }, { scale: 1, duration: 0.9, ease: "expo.out" }, 0); tl.set("#cam", { transformOrigin: "50% 50%" }, 1.0); tl.set("#behind", { opacity: 0 }, 0);'},
     "B": _clip_open(), "C": _clip_open(),
 }
 OPEN_CSS = """
@@ -122,7 +123,7 @@ OPEN_CSS = """
 # his own pad work in Thailand ("pads chaiya.MOV", Drive; iPhone HDR, tone-mapped to SDR), full screen, real speed
 MID = "pads" if V == "C" else "coach"          # C already opened on the coach clip
 broll = {MID: {"start": round(Wseg("L45", "ONE") - 0.12, 3), "dur": 1.2 if MID == "pads" else 1.8},     # "one of my first coaches in Thailand"
-         "kick": {"start": round(Wseg("L7", "EVERYTHING") - 0.12, 3), "dur": 1.3}}                        # "everything I work for"
+         "kick": {"start": round(Wseg("L7", "TO") - 0.12, 3), "dur": 1.3}}                                # "to this day, even if it doesn't feel good"
 if V in OPEN_CLIP:
     broll["open_" + OPEN_CLIP[V]] = {"start": 0.0, "dur": 1.05}
 # a small place tag slides in over the coach footage
@@ -130,7 +131,7 @@ TAG_T = broll[MID]["start"] + 0.25
 TAG_HTML = (f'<div id="tag" class="clip" data-start="{TAG_T:.3f}" data-duration="{broll[MID]["dur"] - 0.3:.3f}" data-track-index="8">'
             '<span class="dot"></span>THAILAND</div>')
 TAG_CSS = """
-#tag { position: absolute; left: 70px; top: 1330px; z-index: 30; font-family: "Geist", sans-serif; font-weight: 700; font-size: 46px; letter-spacing: 0.08em;
+#tag { position: absolute; left: 70px; top: 1330px; z-index: 30; font-family: "Geist", sans-serif; font-weight: 700; font-size: 54px; letter-spacing: 0.08em;
   color: #fff; text-shadow: 0 2px 14px rgba(0,0,0,.65); display: flex; align-items: center; gap: 18px; }
 #tag .dot { width: 18px; height: 18px; border-radius: 50%; background: #E8112D; display: inline-block; }
 """
@@ -146,7 +147,7 @@ css, js = plan.install(".", bed_seconds=None if REEL.get("bed") else d["duration
 # and stay white over b-roll footage
 css += """
 .ed-ph .ed-lead, .ed-ph .ed-tail { color: #0B0B0D; text-shadow: 0 0 16px rgba(255,255,255,.7), 0 0 3px rgba(255,255,255,.6); }
-.ed-ph.ed-onbr .ed-lead, .ed-ph.ed-onbr .ed-tail { color: #fff; text-shadow: 0 2px 14px rgba(0,0,0,.6); }
+.ed-ph.ed-onbr .ed-lead, .ed-ph.ed-onbr .ed-tail { color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.9), 0 0 24px rgba(0,0,0,.75); }
 """
 if REEL.get("bed"):
     os.makedirs("assets/media", exist_ok=True)

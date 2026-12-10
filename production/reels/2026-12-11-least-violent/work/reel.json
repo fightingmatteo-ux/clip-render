@@ -41,7 +41,8 @@
   "A": {
    "hook": {
     "lead": [
-     "PEOPLE THINK FIGHTERS ARE"
+     "PEOPLE THINK",
+     "FIGHTERS ARE"
     ],
     "word": "VIOLENT.",
     "on": [
@@ -49,7 +50,7 @@
      1
     ],
     "until": [
-     "PEOPLE",
+     "THE",
      2
     ]
    },
@@ -64,7 +65,7 @@
   "B": {
    "hook": {
     "lead": [
-     "TOLD SOMEONE YOU TRAIN?"
+     "WHY DO PEOPLE GET"
     ],
     "word": "WEIRD.",
     "on": [
@@ -96,7 +97,7 @@
      1
     ],
     "until": [
-     "THE",
+     "SOME",
      1
     ]
    },
@@ -183,12 +184,18 @@
    "slam": true
   },
   {
+   "take": "fightme1",
+   "word": "FIGHT",
+   "slam": true
+  },
+  {
    "take": "chain",
-   "from": "LESSON",
+   "from": "DON'T",
    "word": "GYM"
   },
   {
    "take": "distance",
+   "from": "MOST",
    "word": "NEVER"
   }
  ],

@@ -215,7 +215,7 @@ def build(d, keys=(), cards=(), hide=(), fix=None, slam=(), dip=None, title_end=
         if endcard and keyw:
             for cw_ in cwords:
                 if not cw_.get("key") and cw_["s"] > keyw["s"]:
-                    cw_["s"] = min(cw_["s"], keyw["s"] + 0.32)       # the loop words are readable before the reel restarts
+                    cw_["s"] = min(cw_["s"], keyw["s"] + 0.12)       # the loop words are readable before the reel restarts
         cards_html.append(
             f'<div id="{cid}" class="clip ed-card{" ed-endcard" if endcard else ""}" data-start="{t0:.3f}" data-duration="{t1 - t0:.3f}" data-track-index="6">'
             f'<div class="ed-cardbox"><div class="ed-cardlead">{" ".join(b_html)}</div>{k_html}'
