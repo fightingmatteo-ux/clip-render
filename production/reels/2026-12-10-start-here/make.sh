@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Editorial talking-head reel, one variant end to end:  bash make.sh A
-#   assemble (work/takes.json) -> cut-out of the speaker (RVM) -> build.py -> render -> glitch check (re-renders once)
+#   assemble (work/takes.json) -> cut-out of Matteo (RVM) -> build.py -> render -> glitch check (re-renders once)
 # Works in a cloud session and on the laptop (Git Bash). One variant at a time, never in parallel.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -24,6 +24,6 @@ fi
 mkdir -p "$(dirname "$OUT")"
 render() { npx --yes hyperframes@0.8.147 render -q standard -w 4 -o "$OUT" 2>&1 | grep -E "rendered in|failed|rror" || true; }
 render
-"$PY" -I "$K/check_render.py" "$OUT" "assets/media/aroll_$V.mp4" || { echo "glitch: rendering again"; render; "$PY" -I "$K/check_render.py" "$OUT" "assets/media/aroll_$V.mp4"; }
+"$PY" -I "$K/check_render.py" "$OUT" "assets/media/aroll_$V.mp4" 0.8 || { echo "glitch: rendering again"; render; "$PY" -I "$K/check_render.py" "$OUT" "assets/media/aroll_$V.mp4" 0.8; }
 ffmpeg -v error -y -i "$OUT" -c:v libx264 -crf 23 -preset slow -c:a copy -movflags +faststart "${OUT%.mp4}-phone.mp4"
 echo "done: $OUT (+ -phone.mp4)"

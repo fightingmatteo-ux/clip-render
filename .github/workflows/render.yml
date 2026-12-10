@@ -10,6 +10,10 @@ on:
         description: release tag holding aroll_<V>.mp4
         required: true
         default: inputs-1
+      variants:
+        description: JSON list of variants
+        required: true
+        default: '["A","B","C"]'
 
 permissions:
   contents: read
@@ -21,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        v: [A, B, C]
+        v: ${{ fromJSON(inputs.variants) }}
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
