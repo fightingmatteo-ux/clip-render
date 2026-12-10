@@ -88,12 +88,13 @@ OPENING = {
           "js": 'tl.fromTo("#cam", { scale: 1.55, transformOrigin: "50% 38%" }, { scale: 1, duration: 0.95, ease: "expo.out" }, 0); tl.set("#cam", { transformOrigin: "50% 50%" }, 1.0);'},
     "B": {"html": ('<div id="open-b" class="clip" data-start="0" data-duration="1.05" data-track-index="9">' + hook["word"] + '</div>'
                    '<audio id="open-sfx" src="assets/sfx/ed/whoom.wav" data-start="0.85" data-duration="0.6" data-track-index="27" data-volume="0.4"></audio>'),
-          "js": 'tl.to("#open-b", { opacity: 0, filter: "blur(10px)", duration: 0.1 }, 0.95);'},
+          "js": 'tl.set("#title .lead", { color: "#fff", textShadow: "0 2px 14px rgba(0,0,0,.6)" }, 0); tl.to("#open-b", { opacity: 0, filter: "blur(10px)", duration: 0.1 }, 0.95); tl.set("#title .lead", { color: "#0B0B0D", textShadow: "0 0 16px rgba(255,255,255,.75)" }, 1.05);'},
     "C": {"html": ('<div id="open-c" class="clip" data-start="0" data-duration="1.2" data-track-index="9"><div class="ol ob">TRAIN.</div><div class="ol or">NEVER</div><div class="ol or">FIGHT.</div></div>'
                    '<audio id="open-sfx" src="assets/sfx/ed/whoom.wav" data-start="0.9" data-duration="0.6" data-track-index="27" data-volume="0.4"></audio>'),
           "js": 'tl.fromTo("#open-c .ol", { scale: 1.04 }, { scale: 1, duration: 0.5, ease: "expo.out", stagger: 0.06 }, 0); tl.to("#open-c", { xPercent: -105, filter: "blur(22px)", duration: 0.17, ease: "power3.in" }, 1.0);'},
 }
 OPEN_CSS = """
+#title .lead { color: #0B0B0D; text-shadow: 0 0 16px rgba(255,255,255,.75), 0 0 3px rgba(255,255,255,.6); }
 #open-b { position: absolute; left: 0; right: 0; top: %dpx; z-index: 40; text-align: center; font-family: "Geist", sans-serif; font-weight: 800;
   font-size: %dpx; line-height: 0.8; letter-spacing: -0.065em; color: #E8112D; white-space: nowrap; text-shadow: 0 6px 18px rgba(0,0,0,.6); }
 #open-c { position: absolute; inset: 0; z-index: 40; background: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0; }
