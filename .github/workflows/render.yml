@@ -36,6 +36,8 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-liberation fonts-noto-color-emoji fonts-noto-core
+      - name: python deps
+        run: python -m pip install -q numpy
       - name: inputs
         run: |
           gh release download "${{ inputs.tag }}" --pattern "aroll_${{ matrix.v }}.mp4" --dir "production/reels/${{ inputs.reel }}/assets/media"
