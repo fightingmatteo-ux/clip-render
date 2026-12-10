@@ -46,6 +46,7 @@
       {{ED_HTML_CAPS}}
       </div>
       {{ED_HTML_CARDS}}
+      {{OPEN_HTML}}
       <div id="ed-flash"></div>
       <div id="ed-dip"></div>
 
@@ -67,6 +68,7 @@
       tl.to("#cam", { scale: 1, duration: 0.22, ease: "power2.out" }, {{HEAD_SWAP}} + 0.07);
       tl.to("#title", { opacity: 0, y: -20, filter: "blur(10px)", duration: 0.12, ease: "power1.in" }, {{TITLE_END}} - 0.12);
       tl.to("#front-head", { opacity: 0, filter: "blur(10px)", duration: 0.12, ease: "power1.in" }, {{TITLE_END}} - 0.12);
+      {{OPEN_JS}}
       Editorial.animate(tl, PLAN, { cam: "#cam-inner", shake: "#cam" });
       window.__timelines["main"] = tl;
     </script>

@@ -23,12 +23,12 @@ REEL = {
     "hooks": {
         "A": {"lead": ["NOT TRAINING", "TO"], "word": "FIGHT.", "on": ("FIGHT", 1), "until": ("MOST", 1)},
         "B": {"lead": ["NEVER GOING TO"], "word": "FIGHT?", "on": ("FIGHT", 1), "until": ("BECAUSE", 1)},
-        "C": {"lead": ["TRAIN.", "NEVER"], "word": "FIGHT.", "on": ("FIGHT", 1), "until": ("MOST", 1)},
+        "C": {"lead": [], "word": "FIGHT.", "on": ("FIGHT", 1), "until": ("MOST", 1)},
     },
     # keywords, per occurrence: (segment, word, k-th time in that segment). Every other NEVER/FIGHT/BURN stays plain.
     "key_at": [("L12", "NEVER", 1), ("L12", "FIGHT", 1), ("L3", "UNCOMFORTABLE", 1), ("L45", "BURN", 1),
                ("L6", "FIGHT", 1), ("L7", "ANYWAYS", 1)],
-    "show": {"ANYWAYS": "ANYWAY"},      # what the keyword displays when it differs from what's said
+    "show": {},                         # captions are the transcription, word for word
     "fx": {},
     "card_word": "FOLLOW",              # the CTA card: from DROP to the end of the CTA segment
     "slam": [],
@@ -79,9 +79,33 @@ head = lambda t: cutout.head_top(FG, t) or 660  # noqa: E731
 hook_size = min(360, int(825 / ((0.62 if hook["word"].isupper() else 0.45) * max(1, len(hook["word"])))))  # capitals are wider; 825 px so the 1.26x punch stays in frame
 behind_top = min(head(t) for t in (0.0, swap / 2, swap)) - int(127 * hook_size / 360)
 
+
+# ---- three openings that look different in frame 0 (STATUS 13: lookalike hooks compete). the speaker 2026-12-10: "stronger visual hook".
+# A: pull-back from a tight punch-in on his face.  B: ringside footage with the big word already in place, then to him.
+# C: a white typographic card (TRAIN. / NEVER / FIGHT.), then a whip to him.  Same words as the spoken hook, nothing new.
+OPENING = {
+    "A": {"html": '<audio id="open-sfx" src="assets/sfx/ed/sub.wav" data-start="0" data-duration="1.4" data-track-index="27" data-volume="0.5"></audio>',
+          "js": 'tl.fromTo("#cam", { scale: 1.55, transformOrigin: "50% 38%" }, { scale: 1, duration: 0.95, ease: "expo.out" }, 0); tl.set("#cam", { transformOrigin: "50% 50%" }, 1.0);'},
+    "B": {"html": ('<div id="open-b" class="clip" data-start="0" data-duration="1.05" data-track-index="9">' + hook["word"] + '</div>'
+                   '<audio id="open-sfx" src="assets/sfx/ed/whoom.wav" data-start="0.85" data-duration="0.6" data-track-index="27" data-volume="0.4"></audio>'),
+          "js": 'tl.to("#open-b", { opacity: 0, filter: "blur(10px)", duration: 0.1 }, 0.95);'},
+    "C": {"html": ('<div id="open-c" class="clip" data-start="0" data-duration="1.2" data-track-index="9"><div class="ol ob">TRAIN.</div><div class="ol or">NEVER</div><div class="ol or">FIGHT.</div></div>'
+                   '<audio id="open-sfx" src="assets/sfx/ed/whoom.wav" data-start="0.9" data-duration="0.6" data-track-index="27" data-volume="0.4"></audio>'),
+          "js": 'tl.fromTo("#open-c .ol", { scale: 1.1 }, { scale: 1, duration: 0.5, ease: "expo.out", stagger: 0.06 }, 0); tl.to("#open-c", { xPercent: -105, filter: "blur(22px)", duration: 0.17, ease: "power3.in" }, 1.0);'},
+}
+OPEN_CSS = """
+#open-b { position: absolute; left: 0; right: 0; top: %dpx; z-index: 40; text-align: center; font-family: "Geist", sans-serif; font-weight: 800;
+  font-size: %dpx; line-height: 0.8; letter-spacing: -0.065em; color: #E8112D; white-space: nowrap; text-shadow: 0 6px 18px rgba(0,0,0,.6); }
+#open-c { position: absolute; inset: 0; z-index: 40; background: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0; }
+#open-c .ol { font-family: "Geist", sans-serif; font-weight: 800; font-size: 290px; line-height: 0.92; letter-spacing: -0.06em; }
+#open-c .ob { color: #0B0B0D; } #open-c .or { color: #E8112D; }
+""" % (behind_top, hook_size)
+
 # cutaways: make_broll.py-style work/broll.json ({name: {start, dur}}, files assets/media/b_<name>.mp4), if the reel has any
 # line 6: the speaker's own Muay Thai footage, corner stool only, no fighting, 1.1 s on "before my first fight"
 broll = {"stool": {"start": round(W(("BEFORE", 1)) - 0.12, 3), "dur": 1.1}}
+if V == "B":
+    broll["ring"] = {"start": 0.0, "dur": 1.05}      # B opens on the corner of the ring (his own footage, nobody fighting)
 broll_html, broll_spans = plan.broll_html(broll)
 ed = plan.build(d, keys=set(REEL["key_at"][i][1] for i in range(len(REEL["key_at"]))), cards=cards, slam=set(REEL["slam"]), fx=REEL["fx"], fix=SHOW,
                 hide=[(0, title_end)], title_end=title_end, back_top=lambda t: head(t) - 235, broll=broll_spans,
@@ -104,7 +128,8 @@ fill = {"ED_CSS": css, "ED_JS": js, "ED_HTML_CAPS": ed["caps"], "ED_HTML_CAPS_BA
         "HOOK_LEAD": "".join(f'<span class="lead">{x}</span>' for x in hook["lead"]), "HOOK_WORD": hook["word"],
         "HOOK_SIZE": str(hook_size), "BEHIND_TOP": str(behind_top), "TITLE_END": f"{title_end:.3f}",
         "HEAD_SWAP": f"{swap:.3f}", "FRONT_DUR": f"{title_end - swap:.3f}", "HEAD_SFX": f"{swap - 0.09:.3f}",
-        "CAP_TOP": "330", "BACK_TOP": "0"}
+        "CAP_TOP": "330", "BACK_TOP": "0",
+        "OPEN_HTML": "<style>" + OPEN_CSS + "</style>" + OPENING[V]["html"], "OPEN_JS": OPENING[V]["js"]}
 src = open("work/template.html", encoding="utf-8").read()
 open("index.html", "w", encoding="utf-8").write(re.sub(r"\{\{(\w+)\}\}", lambda m: fill[m.group(1)], src))
 print(f"{V}: index.html built, {d['duration']:.1f}s, {len(json.loads(ed['plan'])['phrases'])} phrases, {len(cards)} cards")
