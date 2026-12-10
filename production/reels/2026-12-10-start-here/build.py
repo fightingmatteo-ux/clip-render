@@ -26,12 +26,12 @@ REEL = {
         "C": {"lead": [], "word": "FIGHT.", "on": ("FIGHT", 1), "until": ("MOST", 1)},
     },
     # keywords, per occurrence: (segment, word, k-th time in that segment). Every other NEVER/FIGHT/BURN stays plain.
-    "key_at": [("L12", "NEVER", 1), ("L12", "FIGHT", 1), ("L3", "UNCOMFORTABLE", 1), ("L45", "BURN", 1),
+    "key_at": [("L12", "NEVER", 1), ("L12", "FIGHT", 1), ("L3", "UNCOMFORTABLE", 1),
                ("L6", "FIGHT", 1), ("L7", "ANYWAYS", 1)],
     "show": {},                         # captions are the transcription, word for word
-    "fx": {},
+    "fx": {"NEVER": "impact", "FIGHT": "jab", "UNCOMFORTABLE": "freeze", "BURN": "impact"},   # each keyword moves like its meaning
     "card_word": "FOLLOW",              # the CTA card: from DROP to the end of the CTA segment
-    "slam": [],
+    "slam": ["BURN"],                   # "just let it BURN" is the quote card that slams
     "bed": None,                        # synthesised piano placeholder (no library music, the speaker 2026-12-04)
 }
 # ----------------------------------------------------------------
@@ -58,6 +58,14 @@ def W(ref):
     return [w for w in WORDS if w["o"] == word][k - 1]["s"]
 
 
+def Wseg(seg, word, k=1):
+    return [w for w in WORDS if SEG[w["seg"]] == seg and w["o"] == word][k - 1]["s"]
+
+
+def seg_end(seg):
+    return next(x["end"] for x in d["segments"] if x["name"] == seg)
+
+
 # keywords exactly where the speaker asked: rename every other occurrence of a keyed word out of the key set
 KEYSET = {x[1] for x in REEL["key_at"]}
 seen = {}
@@ -73,7 +81,10 @@ hook = REEL["hooks"][V]
 title_end = W(hook["until"]) - 0.06
 swap = W(hook["on"]) - 0.02
 lead_s = min(w["s"] for w in WORDS if w["seg"] == LAST)
-cards = [(W(("DROP", 1)) - 0.06, lead_s - 0.05, REEL["card_word"])]
+# two white cards: the coach's quote (slams on BURN), and the CTA. The CTA card now runs to the very last frame with the
+# loop lead-in ("here's why" / "so" / "because") written on it: 0.3-0.6 s of face after the card read as a glitch (the speaker 2026-12-11)
+cards = [(Wseg("L45", "JUST") - 0.06, seg_end("L45") - 0.08, "BURN"),
+         (W(("DROP", 1)) - 0.06, d["duration"], REEL["card_word"])]
 head = lambda t: cutout.head_top(FG, t) or 660  # noqa: E731
 # hook word: sized to fit, placed so his head hides ~40% of it until it flies forward
 hook_size = min(360, int(825 / ((0.62 if hook["word"].isupper() else 0.45) * max(1, len(hook["word"])))))  # capitals are wider; 825 px so the 1.26x punch stays in frame
@@ -104,9 +115,24 @@ OPEN_CSS = """
 
 # cutaways: make_broll.py-style work/broll.json ({name: {start, dur}}, files assets/media/b_<name>.mp4), if the reel has any
 # line 6: the speaker's own Muay Thai footage, corner stool only, no fighting, 1.1 s on "before my first fight"
-broll = {"stool": {"start": round(W(("BEFORE", 1)) - 0.12, 3), "dur": 1.1}}
+# plus his own pad work in Thailand ("pads chaiya.MOV", Drive), full screen, real speed (the speaker 2026-12-11: "more b-roll of me hitting stuff")
+broll = {"coach": {"start": round(Wseg("L45", "ONE") - 0.12, 3), "dur": 1.8},        # "one of my first coaches in Thailand"
+         "stool": {"start": round(W(("BEFORE", 1)) - 0.12, 3), "dur": 1.1},
+         "kick": {"start": round(Wseg("L6", "SHOWED") - 0.12, 3), "dur": 1.3},        # "showed up and trained"
+         "pads": {"start": round(Wseg("L8", "FIGHTING") - 0.12, 3), "dur": 1.2}}      # "fighting, and what it does..."
 if V == "B":
     broll["ring"] = {"start": 0.0, "dur": 1.05}      # B opens on the corner of the ring (his own footage, nobody fighting)
+# a small place tag slides in over the coach footage
+TAG_T = broll["coach"]["start"] + 0.25
+TAG_HTML = (f'<div id="tag" class="clip" data-start="{TAG_T:.3f}" data-duration="{broll["coach"]["dur"] - 0.3:.3f}" data-track-index="8">'
+            '<span class="dot"></span>THAILAND</div>')
+TAG_CSS = """
+#tag { position: absolute; left: 70px; top: 1330px; z-index: 30; font-family: "Geist", sans-serif; font-weight: 700; font-size: 46px; letter-spacing: 0.08em;
+  color: #fff; text-shadow: 0 2px 14px rgba(0,0,0,.65); display: flex; align-items: center; gap: 18px; }
+#tag .dot { width: 18px; height: 18px; border-radius: 50%; background: #E8112D; display: inline-block; }
+"""
+TAG_JS = (f'tl.fromTo("#tag", {{ x: -60, opacity: 0, filter: "blur(8px)" }}, {{ x: 0, opacity: 1, filter: "blur(0px)", duration: 0.3, ease: "expo.out" }}, {TAG_T:.3f}); '
+          f'tl.to("#tag", {{ opacity: 0, duration: 0.15 }}, {TAG_T + broll["coach"]["dur"] - 0.5:.3f});')
 broll_html, broll_spans = plan.broll_html(broll)
 ed = plan.build(d, keys=set(REEL["key_at"][i][1] for i in range(len(REEL["key_at"]))), cards=cards, slam=set(REEL["slam"]), fx=REEL["fx"], fix=SHOW,
                 hide=[(0, title_end)], title_end=title_end, back_top=lambda t: head(t) - 235, broll=broll_spans,
@@ -130,7 +156,14 @@ fill = {"ED_CSS": css, "ED_JS": js, "ED_HTML_CAPS": ed["caps"], "ED_HTML_CAPS_BA
         "HOOK_SIZE": str(hook_size), "BEHIND_TOP": str(behind_top), "TITLE_END": f"{title_end:.3f}",
         "HEAD_SWAP": f"{swap:.3f}", "FRONT_DUR": f"{title_end - swap:.3f}", "HEAD_SFX": f"{swap - 0.09:.3f}",
         "CAP_TOP": "330", "BACK_TOP": "0",
-        "OPEN_HTML": "<style>" + OPEN_CSS + "</style>" + OPENING[V]["html"], "OPEN_JS": OPENING[V]["js"]}
+        "OPEN_HTML": "<style>" + OPEN_CSS + TAG_CSS + "</style>" + OPENING[V]["html"] + TAG_HTML, "OPEN_JS": OPENING[V]["js"] + " " + TAG_JS}
+_plan = json.loads(ed["plan"])
+events = {"variant": V, "duration": d["duration"], "open": {"A": "zoom", "B": "ring", "C": "card"}[V], "hook_punch": round(swap, 3), "title_end": round(title_end, 3),
+          "cards": [{"t0": round(a, 3), "t1": round(b, 3), "word": kw, "slam": kw in REEL["slam"],
+                     "key_t": next((w["s"] for c in _plan["cards"] if abs(c["t0"] - a) < 1e-3 for w in c["words"] if w.get("key")), None)} for a, b, kw in cards],
+          "broll": broll, "keys": [{"t": w["s"], "fx": w.get("fx")} for ph in _plan["phrases"] for w in ph["words"] if w.get("key")],
+          "segments": d["segments"]}
+json.dump(events, open(f"work/events_{V}.json", "w", encoding="utf-8"), indent=1)
 src = open("work/template.html", encoding="utf-8").read()
 open("index.html", "w", encoding="utf-8").write(re.sub(r"\{\{(\w+)\}\}", lambda m: fill[m.group(1)], src))
 print(f"{V}: index.html built, {d['duration']:.1f}s, {len(json.loads(ed['plan'])['phrases'])} phrases, {len(cards)} cards")
