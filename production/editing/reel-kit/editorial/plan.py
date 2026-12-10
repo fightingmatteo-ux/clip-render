@@ -130,7 +130,7 @@ def build(d, keys=(), cards=(), hide=(), fix=None, slam=(), dip=None, title_end=
     nkey = 0
     for pi, ph in enumerate(phrases(face_words, keys)):
         pid = f"ph{pi}"
-        lead, keyh, tail, pw = [], "", [], []
+        lead, keyh, tail, pw, keylen = [], "", [], [], 0
         seen_key = False
         for wi, w in enumerate(ph):
             wid = f"{pid}w{wi}"
@@ -138,6 +138,7 @@ def build(d, keys=(), cards=(), hide=(), fix=None, slam=(), dip=None, title_end=
                 seen_key = True
                 f = fx_of(w["w"])
                 keyh = key_html(wid, disp(w["w"], fix), f)
+                keylen = len(disp(w["w"], fix))
                 pw.append({"id": wid, "s": w["s"], "key": True, "fx": f})
                 sf, off, vol = FX_SFX[f]
                 sfx.append((sf, w["s"] + off, vol))
@@ -149,8 +150,11 @@ def build(d, keys=(), cards=(), hide=(), fix=None, slam=(), dip=None, title_end=
         if keyh and not on_broll:
             layer = "back" if behind and nkey % 2 == 1 else "front"
             nkey += 1
-        cls = "ed-ph" + (" ed-split" if keyh else "")
-        inner = (f'<div class="ed-lead">{" ".join(lead)}</div>' + (f'<div class="ed-keyline">{keyh}</div>' if keyh else "")
+        cls = "ed-ph" + (" ed-split" if keyh else "") + (" ed-onbr" if on_broll else "")
+        kbase = 220 if layer == "back" else 176                      # long keywords shrink to fit the frame (UNCOMFORTABLE wrapped at 176 px)
+        kfit = int(940 / (0.55 * max(1, keylen)))
+        kstyle = f' style="font-size:{kfit}px"' if keylen and kfit < kbase else ""
+        inner = (f'<div class="ed-lead">{" ".join(lead)}</div>' + (f'<div class="ed-keyline"{kstyle}>{keyh}</div>' if keyh else "")
                  + (f'<div class="ed-tail">{" ".join(tail)}</div>' if tail else ""))
         style = ""
         if layer == "back" and back_top:

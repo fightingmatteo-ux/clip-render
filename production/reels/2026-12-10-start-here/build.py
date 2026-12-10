@@ -23,7 +23,7 @@ REEL = {
     "hooks": {
         "A": {"lead": ["NOT TRAINING", "TO"], "word": "FIGHT.", "on": ("FIGHT", 1), "until": ("MOST", 1)},
         "B": {"lead": ["NEVER GOING TO"], "word": "FIGHT?", "on": ("FIGHT", 1), "until": ("BECAUSE", 1)},
-        "C": {"lead": ["TRAIN."], "word": "NEVER FIGHT.", "on": ("NEVER", 1), "until": ("MOST", 1)},
+        "C": {"lead": ["TRAIN.", "NEVER"], "word": "FIGHT.", "on": ("FIGHT", 1), "until": ("MOST", 1)},
     },
     # keywords, per occurrence: (segment, word, k-th time in that segment). Every other NEVER/FIGHT/BURN stays plain.
     "key_at": [("L12", "NEVER", 1), ("L12", "FIGHT", 1), ("L3", "UNCOMFORTABLE", 1), ("L45", "BURN", 1),
@@ -76,7 +76,7 @@ lead_s = min(w["s"] for w in WORDS if w["seg"] == LAST)
 cards = [(W(("DROP", 1)) - 0.06, lead_s - 0.05, REEL["card_word"])]
 head = lambda t: cutout.head_top(FG, t) or 660  # noqa: E731
 # hook word: sized to fit, placed so his head hides ~40% of it until it flies forward
-hook_size = min(360, int(960 / (0.45 * len(hook["word"]))))  # "head." is ~790 px wide at 360 px
+hook_size = min(360, int(825 / ((0.62 if hook["word"].isupper() else 0.45) * max(1, len(hook["word"])))))  # capitals are wider; 825 px so the 1.26x punch stays in frame
 behind_top = min(head(t) for t in (0.0, swap / 2, swap)) - int(127 * hook_size / 360)
 
 # cutaways: make_broll.py-style work/broll.json ({name: {start, dur}}, files assets/media/b_<name>.mp4), if the reel has any
@@ -87,6 +87,13 @@ ed = plan.build(d, keys=set(REEL["key_at"][i][1] for i in range(len(REEL["key_at
                 hide=[(0, title_end)], title_end=title_end, back_top=lambda t: head(t) - 235, broll=broll_spans,
                 **({"bed": "assets/media/bed" + os.path.splitext(REEL["bed"])[1]} if REEL.get("bed") else {}))
 css, js = plan.install(".", bed_seconds=None if REEL.get("bed") else d["duration"] + 1)
+
+# light wall (the START HERE look): white captions disappear on it, so captions are ink with a soft light halo,
+# and stay white over b-roll footage
+css += """
+.ed-ph .ed-lead, .ed-ph .ed-tail { color: #0B0B0D; text-shadow: 0 0 16px rgba(255,255,255,.7), 0 0 3px rgba(255,255,255,.6); }
+.ed-ph.ed-onbr .ed-lead, .ed-ph.ed-onbr .ed-tail { color: #fff; text-shadow: 0 2px 14px rgba(0,0,0,.6); }
+"""
 if REEL.get("bed"):
     os.makedirs("assets/media", exist_ok=True)
     shutil.copy(REEL["bed"], "assets/media/bed" + os.path.splitext(REEL["bed"])[1])

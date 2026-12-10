@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Editorial talking-head reel, one variant end to end:  bash make.sh A
-#   assemble (work/takes.json) -> cut-out of Matteo (RVM) -> build.py -> render -> glitch check (re-renders once)
+#   assemble (work/takes.json) -> cut-out of the speaker (RVM) -> build.py -> render -> glitch check (re-renders once)
 # Works in a cloud session and on the laptop (Git Bash). One variant at a time, never in parallel.
 set -euo pipefail
 cd "$(dirname "$0")"
