@@ -90,7 +90,8 @@ OPEN_CSS = '#title .lead { color: #0B0B0D; text-shadow: 0 0 16px rgba(255,255,25
 sfx = lambda f, t, v: f'<audio id="open-sfx" src="assets/sfx/ed/{f}.wav" data-start="{t}" data-duration="1.4" data-track-index="27" data-volume="{v}"></audio>'
 if op["type"] == "zoom":
     OPEN_HTML = sfx("sub", 0, 0.5)
-    OPEN_JS = 'tl.fromTo("#cam", { scale: 1.55, transformOrigin: "50% 38%" }, { scale: 1, duration: 0.95, ease: "expo.out" }, 0); tl.set("#cam", { transformOrigin: "50% 50%" }, 1.0);'
+    # gentle punch-in, and the big word stays hidden until it punches: zoomed, it ran into the lead line and off the frame edge
+    OPEN_JS = 'tl.fromTo("#cam", { scale: 1.3, transformOrigin: "50% 40%" }, { scale: 1, duration: 0.9, ease: "expo.out" }, 0); tl.set("#cam", { transformOrigin: "50% 50%" }, 1.0); tl.set("#behind", { opacity: 0 }, 0);'
 elif op["type"] in ("ring", "clip"):
     broll["ring" if op["type"] == "ring" else "open_" + op["name"]] = {"start": 0.0, "dur": 1.05}
     OPEN_HTML = f'<div id="open-b" class="clip" data-start="0" data-duration="1.05" data-track-index="9">{word}</div>' + sfx("whoom", 0.85, 0.4)
