@@ -241,6 +241,496 @@
     26.52,
     27.66
    ]
+  },
+  {
+   "id": "cardio-a",
+   "plan": "round-two-cardio",
+   "shot": [
+    77.1,
+    92.02
+   ],
+   "loop": [
+    76.4,
+    77.1
+   ],
+   "take": "round 1, the restart",
+   "variants": {
+    "A": {
+     "hook": {
+      "text": "KEEP RUNNING,|ADD *THIS*",
+      "pos": "tl"
+     },
+     "scenes": [
+      {
+       "line": 1,
+       "from_start": true,
+       "scene": "run",
+       "opts": {
+        "label": "ROUND 2?",
+        "mark": "round"
+       }
+      },
+      {
+       "line": 2,
+       "scene": "bursts",
+       "opts": {
+        "labels": [
+         [
+          "THE ENGINE",
+          "engine",
+          "chest"
+         ],
+         [
+          "BURSTS",
+          "bursts",
+          "chest"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    "B": {
+     "hook": {
+      "text": "WHY RUNNERS|*GAS* IN SPARRING",
+      "pos": "tr"
+     },
+     "scenes": [
+      {
+       "line": 1,
+       "from_start": true,
+       "scene": "gassed",
+       "opts": {
+        "label": "ROUND 2",
+        "mark": "round"
+       }
+      },
+      {
+       "line": 2,
+       "scene": "bursts",
+       "opts": {
+        "labels": [
+         [
+          "THE ENGINE",
+          "engine",
+          "chest"
+         ],
+         [
+          "BURSTS",
+          "bursts",
+          "chest"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    "C": {
+     "hook": {
+      "text": "FIT FOR 5K, *DEAD* IN ROUND 2",
+      "pos": "tc"
+     },
+     "scenes": [
+      {
+       "line": 1,
+       "from_start": true,
+       "scene": "run",
+       "opts": {
+        "cam": "front"
+       }
+      },
+      {
+       "line": 2,
+       "scene": "bursts",
+       "opts": {
+        "labels": [
+         [
+          "THE ENGINE",
+          "engine",
+          "chest"
+         ],
+         [
+          "BURSTS",
+          "bursts",
+          "chest"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "cardio-b",
+   "plan": "round-two-cardio",
+   "shot": [
+    98.88,
+    116.08
+   ],
+   "loop": [
+    97.78,
+    98.88
+   ],
+   "take": "round 1",
+   "variants": {
+    "A": {
+     "hook": {
+      "text": "FIT ISN'T|*FIGHT* FIT",
+      "pos": "tl"
+     },
+     "scenes": [
+      {
+       "line": 1,
+       "from_start": true,
+       "scene": "gassed",
+       "opts": {
+        "label": "ONE ROUND",
+        "mark": "die"
+       }
+      },
+      {
+       "line": 2,
+       "scene": "bursts",
+       "opts": {
+        "labels": [
+         [
+          "ONE PACE",
+          "pace",
+          "chest"
+         ],
+         [
+          "A ROUND",
+          "round",
+          "chest"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    "B": {
+     "hook": {
+      "text": "GYM FIT,|*DEAD* IN A ROUND",
+      "pos": "tr"
+     },
+     "scenes": [
+      {
+       "line": 1,
+       "from_start": true,
+       "scene": "curl",
+       "opts": {
+        "label": "GYM FIT",
+        "mark": "die"
+       }
+      },
+      {
+       "line": 2,
+       "scene": "bursts",
+       "opts": {
+        "labels": [
+         [
+          "ONE PACE",
+          "pace",
+          "chest"
+         ],
+         [
+          "A ROUND",
+          "round",
+          "chest"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    "C": {
+     "hook": {
+      "text": "ONE ROUND *HUMBLES* EVERYONE",
+      "pos": "tc"
+     },
+     "scenes": [
+      {
+       "line": 1,
+       "from_start": true,
+       "scene": "bench",
+       "opts": {
+        "cam": "head"
+       }
+      },
+      {
+       "line": 2,
+       "scene": "bursts",
+       "opts": {
+        "labels": [
+         [
+          "ONE PACE",
+          "pace",
+          "chest"
+         ],
+         [
+          "A ROUND",
+          "round",
+          "chest"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "feet-a",
+   "plan": "harder-to-hit",
+   "shot": [
+    125.41,
+    139.71
+   ],
+   "loop": [
+    124.86,
+    125.41
+   ],
+   "take": "round 1",
+   "variants": {
+    "A": {
+     "hook": {
+      "text": "THROW AND|*LEAVE*",
+      "pos": "tl"
+     },
+     "scenes": [
+      {
+       "line": 1,
+       "from_start": true,
+       "scene": "feet",
+       "opts": {
+        "mode": "leave"
+       }
+      },
+      {
+       "line": 2,
+       "scene": "feet",
+       "opts": {
+        "mode": "admire",
+        "labels": [
+         [
+          "STANDING THERE",
+          "stand",
+          "chest"
+         ],
+         [
+          "HIT",
+          "hit",
+          "head"
+         ]
+        ]
+       },
+       "hold": 0.9
+      }
+     ]
+    },
+    "B": {
+     "hook": {
+      "text": "STOP *POSING*|AFTER YOU PUNCH",
+      "pos": "tr"
+     },
+     "scenes": [
+      {
+       "line": 1,
+       "from_start": true,
+       "scene": "feet",
+       "opts": {
+        "mode": "pose",
+        "label": "STILL THERE",
+        "mark": "admiring"
+       }
+      },
+      {
+       "line": 2,
+       "scene": "feet",
+       "opts": {
+        "mode": "admire",
+        "labels": [
+         [
+          "STANDING THERE",
+          "stand",
+          "chest"
+         ],
+         [
+          "HIT",
+          "hit",
+          "head"
+         ]
+        ]
+       },
+       "hold": 0.9
+      }
+     ]
+    },
+    "C": {
+     "hook": {
+      "text": "WHY YOU GET *COUNTERED*",
+      "pos": "tc"
+     },
+     "scenes": [
+      {
+       "line": 1,
+       "from_start": true,
+       "scene": "feet",
+       "opts": {
+        "mode": "shuffle"
+       }
+      },
+      {
+       "line": 2,
+       "scene": "feet",
+       "opts": {
+        "mode": "admire",
+        "labels": [
+         [
+          "STANDING THERE",
+          "stand",
+          "chest"
+         ],
+         [
+          "HIT",
+          "hit",
+          "head"
+         ]
+        ]
+       },
+       "hold": 0.9
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "guard-a",
+   "plan": "guard-that-lasts",
+   "shot": [
+    283.57,
+    301.1
+   ],
+   "loop": [
+    282.95,
+    283.57
+   ],
+   "take": "round 2",
+   "variants": {
+    "A": {
+     "hook": {
+      "text": "YOUR COACH|WON'T *AGREE*",
+      "pos": "tl"
+     },
+     "scenes": [
+      {
+       "line": 1,
+       "from_start": true,
+       "scene": "guard",
+       "opts": {
+        "mode": "up",
+        "label": "HANDS UP!",
+        "mark": "useless"
+       }
+      },
+      {
+       "line": 2,
+       "scene": "guard",
+       "opts": {
+        "mode": "timed",
+        "labels": [
+         [
+          "ROUND 3",
+          "round",
+          "chest"
+         ],
+         [
+          "GUARD DROPS",
+          "drops",
+          "handR"
+         ]
+        ]
+       },
+       "hold": 1.0
+      }
+     ]
+    },
+    "B": {
+     "hook": {
+      "text": "\"HANDS UP\"|FIXES *NOTHING*",
+      "pos": "tr"
+     },
+     "scenes": [
+      {
+       "line": 1,
+       "from_start": true,
+       "scene": "guard",
+       "opts": {
+        "mode": "drop",
+        "label": "ROUND 3",
+        "mark": "useless"
+       }
+      },
+      {
+       "line": 2,
+       "scene": "guard",
+       "opts": {
+        "mode": "timed",
+        "labels": [
+         [
+          "ROUND 3",
+          "round",
+          "chest"
+         ],
+         [
+          "GUARD DROPS",
+          "drops",
+          "handR"
+         ]
+        ]
+       },
+       "hold": 1.0
+      }
+     ]
+    },
+    "C": {
+     "hook": {
+      "text": "WHY YOUR GUARD *DROPS*",
+      "pos": "tc"
+     },
+     "scenes": [
+      {
+       "line": 1,
+       "from_start": true,
+       "scene": "guard",
+       "opts": {
+        "mode": "bottles"
+       }
+      },
+      {
+       "line": 2,
+       "scene": "guard",
+       "opts": {
+        "mode": "timed",
+        "labels": [
+         [
+          "ROUND 3",
+          "round",
+          "chest"
+         ],
+         [
+          "GUARD DROPS",
+          "drops",
+          "handR"
+         ]
+        ]
+       },
+       "hold": 1.0
+      }
+     ]
+    }
+   }
   }
  ]
 }

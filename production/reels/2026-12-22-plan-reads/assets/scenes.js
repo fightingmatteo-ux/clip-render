@@ -35,6 +35,28 @@ const STAND = {
   footL: v(0, 0.05, -0.13), footR: v(0, 0.05, 0.13), chest: v(0, 1.38, 0), neck: v(0, 1.5, 0), head: v(0.02, 1.64, 0),
   shL: v(0, 1.42, -0.2), shR: v(0, 1.42, 0.2), elL: v(-0.02, 1.13, -0.23), elR: v(-0.02, 1.13, 0.23), handL: v(0.1, 0.88, -0.24), handR: v(0.1, 0.88, 0.24),
 };
+const GUARD = { ...STANCE, elL: v(0.2, 1.22, -0.17), handL: v(0.2, 1.53, -0.1), elR: v(0.08, 1.2, 0.2), handR: v(0.13, 1.53, 0.11) };
+const DROP = { ...STANCE, elL: v(0.12, 1.13, -0.24), handL: v(0.3, 1.02, -0.16), elR: v(0.0, 1.12, 0.25), handR: v(0.22, 1.02, 0.16) };
+const GASSED = {
+  pelvis: v(-0.1, 0.9, 0), hipL: v(-0.1, 0.89, -0.11), hipR: v(-0.1, 0.89, 0.11), kneeL: v(0.08, 0.5, -0.16), kneeR: v(0.08, 0.5, 0.16),
+  footL: v(0, 0.05, -0.17), footR: v(0, 0.05, 0.17), chest: v(0.2, 1.16, 0), neck: v(0.29, 1.22, 0), head: v(0.4, 1.25, 0),
+  shL: v(0.22, 1.18, -0.19), shR: v(0.22, 1.18, 0.19), elL: v(0.2, 0.86, -0.23), elR: v(0.2, 0.86, 0.23), handL: v(0.12, 0.58, -0.17), handR: v(0.12, 0.58, 0.17),
+};
+function runPose(ph) {      // a jog on the spot: legs swing from the hip, the arms against them
+  const p = {}, lean = 0.07, bob = 0.035 * Math.abs(Math.sin(ph));
+  p.pelvis = v(0, 0.95 + bob, 0); p.chest = v(lean, 1.38 + bob, 0); p.neck = v(lean + 0.02, 1.5 + bob, 0); p.head = v(lean + 0.05, 1.64 + bob, 0);
+  for (const [sd, z, o] of [["L", -1, 0], ["R", 1, Math.PI]]) {
+    const f = ph + o, th = 0.55 * Math.sin(f), bend = 0.25 + 0.95 * (0.5 - 0.5 * Math.cos(f - 0.9));
+    const hip = v(0, 0.93 + bob, z * 0.1), knee = hip.clone().add(v(0.44 * Math.sin(th), -0.44 * Math.cos(th), 0.02 * z));
+    const foot = knee.clone().add(v(0.44 * Math.sin(th - bend), -0.44 * Math.cos(th - bend), 0));
+    foot.y = Math.max(0.05, foot.y);
+    const sh = v(lean, 1.42 + bob, z * 0.19), a = -0.5 * Math.sin(f);
+    const el = sh.clone().add(v(0.27 * Math.sin(a), -0.27 * Math.cos(a), 0.03 * z));
+    const hand = el.clone().add(v(0.24 * Math.cos(a * 0.6), 0.24 * Math.sin(a * 0.6) + 0.06, -0.03 * z));
+    Object.assign(p, { ["hip" + sd]: hip, ["knee" + sd]: knee, ["foot" + sd]: foot, ["sh" + sd]: sh, ["el" + sd]: el, ["hand" + sd]: hand });
+  }
+  return p;
+}
 const PART = { // which stage of the punch moves each joint
   footR: "legs", kneeR: "legs", footL: "legs", kneeL: "legs", pelvis: "hips", hipL: "hips", hipR: "hips",
   chest: "torso", neck: "torso", head: "torso", shL: "torso", shR: "torso", elL: "torso", handL: "torso", elR: "arm", handR: "arm",
@@ -179,6 +201,127 @@ const SCENES = {
       bells[0].position.copy(pose.handL); bells[1].position.copy(pose.handR);
       aim(camera, W, H, v(0.05, 0.9, 0), 1.0 + 0.04 * s, 0.4, opts);
       return opts.label ? [{ text: opts.label, at: pose.chest, side: opts.stamp || "u", on: s >= (marks.a ?? 0.6), big: true }] : [];
+    } };
+  },
+  // jogging on the spot: one pace
+  run(W, H, opts) {
+    const { scene, camera } = base(W, H), fig = new Figure(scene, { gloves: false });
+    return { scene, camera, draw: (s, marks) => {
+      const pose = runPose(s * 8.5);
+      fig.set(pose);
+      aim(camera, W, H, v(0.05, 0.9, 0), (opts.cam === "front" ? 1.15 : 0.35) + 0.04 * s, 0.4, opts);
+      return opts.label ? [{ text: opts.label, at: pose.chest, side: opts.stamp || "u", on: s >= (marks.a ?? 0.6), big: true }] : [];
+    } };
+  },
+  // bent over, hands on the knees, heaving
+  gassed(W, H, opts) {
+    const { scene, camera } = base(W, H), fig = new Figure(scene);
+    fig.toe = 0.06;
+    return { scene, camera, draw: (s, marks) => {
+      const br = Math.sin(s * 7.5), pose = mix(GASSED, GASSED, 0);
+      for (const j of ["chest", "neck", "head", "shL", "shR"]) { pose[j].y += 0.035 * br; pose[j].x -= 0.012 * br; }
+      for (const j of ["elL", "elR"]) pose[j].y += 0.015 * br;
+      fig.set(pose);
+      fig.glow("torso", 0.35 + 0.3 * (0.5 + 0.5 * br));
+      aim(camera, W, H, v(0.12, 0.72, 0), 0.5 + 0.04 * s, 0.45, opts);
+      return opts.label ? [{ text: opts.label, at: pose.chest, side: opts.stamp || "u", on: s >= (marks.a ?? 0.6), big: true }] : [];
+    } };
+  },
+  // steady jog (marks.a: the first label), then a round: fast flurries (marks.b)
+  bursts(W, H, opts) {
+    const { scene, camera } = base(W, H), fig = new Figure(scene);
+    const r1 = ring(scene), P = 0.3;
+    return { scene, camera, draw: (s, marks) => {
+      const a = marks.a ?? 0.8, b = marks.b ?? a + 1.4, k = ease((s - b + 0.12) / 0.2);
+      const ph = (Math.max(0, s - b) % P) / P, on = Math.sin(((s - b) * Math.PI) / 0.9) > -0.35 ? 1 : 0;   // flurry, breath, flurry
+      const kr = Math.pow(Math.sin(Math.PI * clamp01(ph / 0.5)), 2) * on, kl = Math.pow(Math.sin(Math.PI * clamp01((ph - 0.5) / 0.5)), 2) * on;
+      const fight = mix(mix(STANCE, { ...STANCE, ...JAB_R }, kr), { ...STANCE, ...JAB_L }, (j) => (j === "elL" || j === "handL" ? kl : 0));
+      const pose = mix(runPose(s * 8.5), fight, k);
+      fig.set(pose);
+      fig.glow("torso", ease((s - a) / 0.25) * (1 - k) * 0.8); fig.glow("armL", k); fig.glow("armR", k);
+      const hand = ph < 0.5 ? pose.handR : pose.handL;
+      aim(camera, W, H, v(0.2, 0.9, 0), 0.3 + 0.05 * s, 0.45, opts);
+      impact(r1, camera, hand, k * on * (((ph < 0.5 ? ph : ph - 0.5) - 0.2) * P) / 0.12, 0.2);
+      const [la, lb] = opts.labels || [];
+      const side = opts.stamp || opts.side || "l", big = !!opts.stamp;     // under the written hook when there is room for a stamp
+      return [la && { text: la[0], at: pose.chest, side, big, on: s >= a && s < b }, lb && { text: lb[0], at: pose.chest, side, big, on: s >= b }].filter(Boolean);
+    } };
+  },
+  // footwork after a punch. mode: leave (throw, step off), pose (throw and stand there), shuffle (in and out),
+  // admire (timed: throws, stands there at marks.a, gets hit at marks.b)
+  feet(W, H, opts) {
+    const { scene, camera } = base(W, H), fig = new Figure(scene);
+    const r1 = ring(scene), mode = opts.mode || "leave";
+    const glove = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), new THREE.MeshStandardMaterial({ color: 0xe8112d, roughness: 0.45 }));
+    glove.visible = false; scene.add(glove);
+    return { scene, camera, draw: (s, marks) => {
+      let k = 0, dx = 0, dz = 0, bob = 0, hitK = -1, labels = [];
+      if (mode === "leave") {
+        const ph = (s % 1.7) / 1.7;
+        k = out(ph / 0.16) * (1 - ease((ph - 0.22) / 0.14));
+        const away = ease((ph - 0.3) / 0.25) * (1 - ease((ph - 0.82) / 0.18));
+        dx = -0.42 * away; dz = 0.3 * away; bob = 0.03 * Math.abs(Math.sin(ph * Math.PI * 6)) * away;
+      } else if (mode === "pose") {
+        const ph = (s % 2.2) / 2.2;
+        k = out(ph / 0.1) * (1 - ease((ph - 0.9) / 0.1));
+      } else if (mode === "shuffle") {
+        const ph = (s % 0.9) / 0.9;
+        dx = 0.2 * Math.sin(ph * 2 * Math.PI); bob = 0.035 * Math.abs(Math.sin(ph * 2 * Math.PI));
+        k = 0.55 * Math.pow(Math.max(0, Math.sin(ph * 2 * Math.PI)), 4);
+      } else {
+        const a = marks.a ?? 1.0, b = marks.b ?? a + 1.4;
+        k = out((s - a + 0.85) / 0.16);
+        hitK = (s - b) / 0.5;
+        const g = clamp01((s - b + 0.3) / 0.3);
+        glove.visible = s > b - 0.3 && s < b + 0.6;
+        dx = -0.1 * out(hitK) * (hitK > 0 ? 1 : 0);
+        const lab = opts.labels || [];
+        labels = lab.map(([text, , joint], i) => ({ text, joint, timed: true, on: i ? s >= b : s >= a && (!opts.stamp || s < b) }));
+        fig.glow("head", hitK > 0 ? 1 - clamp01(hitK - 0.6) : 0);
+        glove.userData.g = g;
+      }
+      const pose = mix(STANCE, CROSS, (j) => k * (PART[j] === "legs" ? 0.8 : 1));
+      for (const j in pose) { pose[j].x += dx; pose[j].z += dz; if (!j.startsWith("foot")) pose[j].y += bob; }
+      if (hitK > 0) { const rk = out(hitK); for (const j of ["head", "neck"]) { pose[j].x -= 0.1 * rk; pose[j].y -= 0.02 * rk; } }
+      fig.set(pose);
+      if (glove.visible) glove.position.set(pose.head.x + 0.2 + 1.5 * (1 - glove.userData.g) + (hitK > 0 ? 0.25 * out(hitK) : 0), pose.head.y + 0.02, 0.05);
+      aim(camera, W, H, v(0.2, 0.9, 0), 0.3 + 0.05 * s, 0.45, opts);
+      impact(r1, camera, mode === "admire" ? pose.head : pose.handR, mode === "admire" ? hitK : -1, 0.4);
+      if (opts.label) labels.push({ text: opts.label, joint: "chest", on: s >= (marks.a ?? 0.6), stamp: true });
+      return labels.map((l) => { const st = l.stamp || (l.timed && opts.stamp); return { text: l.text, at: pose[l.joint], side: st ? opts.stamp || "u" : opts.side || "l", on: l.on, big: !!st }; });
+    } };
+  },
+  // the guard. mode: up (held high), drop (sinks, snaps back), bottles (held with two water bottles),
+  // timed (up until marks.b, then it drops and a shot comes in; marks.a is the first label)
+  guard(W, H, opts) {
+    const mode = opts.mode || "up", { scene, camera } = base(W, H), fig = new Figure(scene, { gloves: mode !== "bottles" });
+    const r1 = ring(scene);
+    const glove = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), new THREE.MeshStandardMaterial({ color: 0xe8112d, roughness: 0.45 }));
+    glove.visible = false; scene.add(glove);
+    const bottles = mode === "bottles" ? [0, 1].map(() => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.2, 16), new THREE.MeshStandardMaterial({ color: 0x8fc4ff, roughness: 0.25, metalness: 0.1 })); scene.add(m); return m; }) : [];
+    return { scene, camera, draw: (s, marks) => {
+      let k = 0, hitK = -1, labels = [];
+      if (mode === "drop") { const ph = (s % 2.6) / 2.6; k = ease(ph / 0.72) * (1 - out((ph - 0.78) / 0.1)); }
+      else if (mode === "timed") {
+        const a = marks.a ?? 1.0, b = marks.b ?? a + 1.2;
+        k = ease((s - b + 0.15) / 0.35); hitK = (s - b - 0.45) / 0.5;
+        glove.visible = s > b + 0.15 && s < b + 1.1; glove.userData.g = clamp01((s - b - 0.15) / 0.3);
+        labels = (opts.labels || []).map(([text, , joint], i) => ({ text, joint, timed: true, on: i ? s >= b : s >= a && (!opts.stamp || s < b) }));
+        fig.glow("head", hitK > 0 ? 1 - clamp01(hitK - 0.6) : 0);
+      }
+      const tired = mode === "bottles" ? 0.5 + 0.5 * Math.sin(s * 3) : k;
+      const pose = mix(GUARD, DROP, k), bob = 0.012 * Math.sin(s * 5.2), shake = mode === "bottles" ? 0.006 * Math.sin(s * 31) : 0;
+      for (const j in pose) if (!j.startsWith("foot")) pose[j].y += bob;
+      for (const j of ["handL", "handR", "elL", "elR"]) pose[j].y += shake;
+      if (hitK > 0) { const rk = out(hitK); for (const j of ["head", "neck"]) { pose[j].x -= 0.1 * rk; pose[j].y -= 0.02 * rk; } }
+      fig.set(pose);
+      fig.glow("armL", tired); fig.glow("armR", tired);
+      bottles.forEach((m, i) => m.position.copy(i ? pose.handR : pose.handL).add(v(0, 0.06, 0)));
+      if (glove.visible) glove.position.set(pose.head.x + 0.2 + 1.5 * (1 - glove.userData.g) + (hitK > 0 ? 0.25 * out(hitK) : 0), pose.head.y + 0.02, 0.05);
+      aim(camera, W, H, v(0.12, 0.9, 0), 0.55 + 0.05 * s, 0.45, opts);
+      impact(r1, camera, pose.head, hitK, 0.4);
+      if (opts.label) labels.push({ text: opts.label, joint: "chest", on: s >= (marks.a ?? 0.6), stamp: true });
+      return labels.map((l) => { const st = l.stamp || (l.timed && opts.stamp); return { text: l.text, at: pose[l.joint], side: st ? opts.stamp || "u" : opts.side || "l", on: l.on, big: !!st }; });
     } };
   },
   // a figure on a bench, pressing

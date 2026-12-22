@@ -67,18 +67,19 @@ def main():
     windows = []
     for sc in v.get("scenes", []):
         t0 = 0 if sc.get("from_start") else line_t(sc["line"])
-        t1 = line_t(sc["line"] + 1)
+        t1 = round(line_t(sc["line"] + 1) + sc.get("hold", 0), 3)      # hold: let the visual finish after the line's last word
         opts = dict(sc["opts"])
         marks = {}
         if "mark" in opts:
             marks["a"] = round(word_t(sc["line"], opts.pop("mark")) - t0, 3)
         if "labels" in opts:
             marks["a"], marks["b"] = (round(word_t(sc["line"], l[1]) - t0, 3) for l in opts["labels"][:2])
-        opts["at"] = lay.get(sc["scene"]) or lay[KIND.get(sc["scene"], "stand")]
+        # the explanation visual carries labels beside its joints: in the "tc" layout it goes top right, clear of his face
+        opts["at"] = (lay["chain"] if sc["line"] == 2 and "chain" in lay else None) or lay.get(sc["scene"]) or lay[KIND.get(sc["scene"], "stand")]
         opts["mirror"], opts["side"] = lay["mirror"], lay["side"]
-        if lay["stamp"] and "label" in opts:
+        if lay["stamp"]:
             opts["stamp"] = lay["stamp"]
-        elif not lay["stamp"]:
+        else:
             opts.pop("label", None)
         windows.append({"type": "scene", "t0": t0, "t1": t1, "scene": sc["scene"], "opts": opts, "marks": marks})
     days = [w for w in words if norm(w["text"]) in ("one", "two", "three") and w["line"] == 4]
@@ -89,7 +90,7 @@ def main():
         windows.append({"type": "note", "t0": w["start"], "t1": t1, "day": i})
     parts = [hook["text"].replace("|", " ")] if hook["pos"] == "tc" else hook["text"].split("|")
     longest = max(len(p.replace("*", "")) for p in parts)
-    size = round(min(80 if hook["pos"] == "tc" else 86, (1000 if hook["pos"] == "tc" else 610) / (0.6 * longest)))
+    size = round(min(80 if hook["pos"] == "tc" else 86, (1000 if hook["pos"] == "tc" else 610) / ((0.6 if longest <= 21 else 0.67) * longest)))
     hook_html = "".join("<span>" + re.sub(r"\*(.+?)\*", r"<em>\1</em>", html.escape(p)) + "</span>" for p in parts)
     stamp_y = round(258 + len(parts) * size * 1.02 + 18)
     data = {"read": rid, "variant": var, "dur": dur, "glH": GL_H, "stampY": stamp_y, "windows": windows, "caps": phrases(words, dur)}
