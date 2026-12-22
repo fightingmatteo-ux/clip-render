@@ -1,9 +1,11 @@
 """Plan reads, step 2: write index.html (one HyperFrames composition) for one read and one variant.
+His take fills the frame from the first frame to the last and is never moved: the 3D visuals, the written hook and
+the notes screenshots float on top of it (no split screen: "overlay it on top with a transparent background").
 
     python -P build.py <read> <variant>        e.g. build.py power-a B
 
 Reads reads.json, work/words_<read>.json (prep_aroll.py) and work/template.html. Everything is timed from the words
-he said: the hook graphic runs over the loop words and the hook line, the second graphic over the explanation line,
+he said: the hook visual runs over the loop words and the hook line, the second graphic over the explanation line,
 each day's notes screenshot cuts in on "one", "two", "three", and the captions are his words in the order he said them.
 """
 import html, json, re, sys
@@ -11,11 +13,19 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SPEC = json.loads((HERE / "reads.json").read_text(encoding="utf-8"))
-PANEL, SHIFT, CAP_Y = 830, 380, 1392          # graphics panel height; how far the take moves down under it; caption centre
+GL_H, CAP_Y = 960, 1392                # height of the transparent 3D layer (top of the frame); caption centre
 norm = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
-SHIFT_X = {"panel-left": 250, "panel-right": -250}
-STAMP = {"panel-left": "sl", "panel-right": "sr"}
-HOOK_SHIFT = {"bench": lambda dx: [dx * 0.98, 95], "barbell": lambda dx: [dx * 0.75, 195]}
+# Where things sit over the footage. His hair starts at y 437 and his forehead at about 650, so the wall above him and
+# the top of his hair are free; his face never is. A hook is the written line plus its visual, three layouts:
+#   tl  text top left, visual top right      tr  text top right, visual top left      tc  text across the top, visual under it
+# Each entry: [x, floor y, px per metre] for a standing figure / the bench / the bar, plus mirror and label side.
+LAYOUT = {
+    "tl": {"stand": [850, 598, 190], "bench": [828, 600, 232], "barbell": [850, 560, 205], "mirror": False, "side": "l", "stamp": "sl"},
+    "tr": {"stand": [230, 598, 190], "bench": [262, 600, 232], "barbell": [230, 560, 205], "mirror": True, "side": "r", "stamp": "sr"},
+    "tc": {"stand": [905, 905, 232], "bench": [540, 640, 236], "barbell": [540, 560, 196], "mirror": False, "side": "l", "stamp": None,
+           "chain": [850, 640, 166]},
+}
+KIND = {"bench": "bench", "barbell": "barbell"}
 
 
 def phrases(words, dur):
@@ -51,6 +61,7 @@ def main():
     line_t = lambda n: next((w["start"] for w in words if w["line"] >= n), dur)
     word_t = lambda n, word: next(w["start"] for w in words if w["line"] == n and norm(w["text"]) == norm(word))
     hook = v["hook"]
+    lay = LAYOUT[hook["pos"]]
     windows = []
     for sc in v.get("scenes", []):
         t0 = 0 if sc.get("from_start") else line_t(sc["line"])
@@ -61,12 +72,12 @@ def main():
             marks["a"] = round(word_t(sc["line"], opts.pop("mark")) - t0, 3)
         if "labels" in opts:
             marks["a"], marks["b"] = (round(word_t(sc["line"], l[1]) - t0, 3) for l in opts["labels"][:2])
-        if sc["line"] == 1 and hook["pos"] in SHIFT_X:      # the hook graphic shares the panel with the written hook
-            dx = SHIFT_X[hook["pos"]]
-            opts["shift"] = HOOK_SHIFT.get(sc["scene"], lambda dx: [dx * (1.3 if opts.get("bag") else 1), 110])(dx)
-            opts["stamp"] = STAMP[hook["pos"]]
-        else:
-            opts["shift"] = [0, 110]
+        opts["at"] = lay.get(sc["scene"]) or lay[KIND.get(sc["scene"], "stand")]
+        opts["mirror"], opts["side"] = lay["mirror"], lay["side"]
+        if lay["stamp"] and "label" in opts:
+            opts["stamp"] = lay["stamp"]
+        elif not lay["stamp"]:
+            opts.pop("label", None)
         windows.append({"type": "scene", "t0": t0, "t1": t1, "scene": sc["scene"], "opts": opts, "marks": marks})
     days = [w for w in words if norm(w["text"]) in ("one", "two", "three") and w["line"] == 4]
     assert len(days) == 3, f"{rid}: the days line needs one, two, three; got {[w['text'] for w in days]}"
@@ -74,14 +85,17 @@ def main():
     for i, w in enumerate(days):
         t1 = days[i + 1]["start"] if i < 2 else round(min(w["start"] + 1.0, ask + 0.25), 3)
         windows.append({"type": "note", "t0": w["start"], "t1": t1, "day": i})
-    hook_t1 = dur if hook["pos"] == "top" else line_t(2)
-    hook_html = "".join("<span>" + re.sub(r"\*(.+?)\*", r"<em>\1</em>", html.escape(part)) + "</span>" for part in hook["text"].split("|"))
-    data = {"read": rid, "variant": var, "dur": dur, "panel": PANEL, "shift": SHIFT, "capY": CAP_Y, "windows": windows,
-            "hook": {"pos": hook["pos"], "t0": 0, "t1": hook_t1}, "caps": phrases(words, dur)}
+    parts = [hook["text"].replace("|", " ")] if hook["pos"] == "tc" else hook["text"].split("|")
+    longest = max(len(p.replace("*", "")) for p in parts)
+    size = round(min(80 if hook["pos"] == "tc" else 86, (1000 if hook["pos"] == "tc" else 610) / (0.6 * longest)))
+    hook_html = "".join("<span>" + re.sub(r"\*(.+?)\*", r"<em>\1</em>", html.escape(p)) + "</span>" for p in parts)
+    stamp_y = round(258 + len(parts) * size * 1.02 + 18)
+    data = {"read": rid, "variant": var, "dur": dur, "glH": GL_H, "stampY": stamp_y, "windows": windows, "caps": phrases(words, dur)}
     notes = "\n".join(f'    <img class="note" src="assets/notes/notes-{read["plan"]}-day{d}.png" alt="" />' for d in (1, 2, 3))
     page = (HERE / "work/template.html").read_text(encoding="utf-8")
-    for k, val in {"__READ__": rid, "__VARIANT__": var, "__DUR__": f"{dur:.3f}", "__PANEL__": str(PANEL), "__NOTES__": notes,
-                   "__HOOKPOS__": hook["pos"], "__HOOKHTML__": hook_html, "__DATA__": json.dumps(data)}.items():
+    for k, val in {"__READ__": rid, "__VARIANT__": var, "__DUR__": f"{dur:.3f}", "__GLH__": str(GL_H), "__NOTES__": notes,
+                   "__CAPTOP__": str(CAP_Y - 55), "__HOOKSIZE__": str(size), "__HOOKPOS__": hook["pos"], "__HOOKHTML__": hook_html,
+                   "__DATA__": json.dumps(data)}.items():
         page = page.replace(k, val)
     (HERE / "index.html").write_text(page, encoding="utf-8")
     (HERE / "work" / f"data_{rid}_{var}.json").write_text(json.dumps(data, indent=1), encoding="utf-8")

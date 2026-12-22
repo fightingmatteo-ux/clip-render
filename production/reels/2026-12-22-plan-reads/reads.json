@@ -12,14 +12,8 @@
    "variants": {
     "A": {
      "hook": {
-      "text": "TRAIN *THIS* INSTEAD",
-      "pos": "top"
-     }
-    },
-    "B": {
-     "hook": {
-      "text": "WHY LIFTERS|PUNCH *SOFT*",
-      "pos": "panel-left"
+      "text": "TRAIN *THIS*|INSTEAD",
+      "pos": "tl"
      },
      "scenes": [
       {
@@ -51,10 +45,10 @@
       }
      ]
     },
-    "C": {
+    "B": {
      "hook": {
-      "text": "BIG CHEST,|*WEAK* PUNCH",
-      "pos": "panel-right"
+      "text": "WHY LIFTERS|PUNCH *SOFT*",
+      "pos": "tr"
      },
      "scenes": [
       {
@@ -70,7 +64,40 @@
        "line": 2,
        "scene": "chain",
        "opts": {
-        "cam": "front",
+        "labels": [
+         [
+          "BACK FOOT",
+          "back",
+          "footR"
+         ],
+         [
+          "HIPS",
+          "hips",
+          "hipR"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    "C": {
+     "hook": {
+      "text": "BIG CHEST, *WEAK* PUNCH",
+      "pos": "tc"
+     },
+     "scenes": [
+      {
+       "line": 1,
+       "from_start": true,
+       "scene": "bench",
+       "opts": {
+        "cam": "head"
+       }
+      },
+      {
+       "line": 2,
+       "scene": "chain",
+       "opts": {
         "labels": [
          [
           "BACK FOOT",
@@ -103,14 +130,8 @@
    "variants": {
     "A": {
      "hook": {
-      "text": "WAKE YOUR *HIPS* UP",
-      "pos": "top"
-     }
-    },
-    "B": {
-     "hook": {
-      "text": "IT'S NOT|YOUR *ARMS*",
-      "pos": "panel-left"
+      "text": "WAKE YOUR|*HIPS* UP",
+      "pos": "tl"
      },
      "scenes": [
       {
@@ -142,20 +163,18 @@
       }
      ]
     },
-    "C": {
+    "B": {
      "hook": {
-      "text": "WHERE *POWER*|REALLY STARTS",
-      "pos": "panel-right"
+      "text": "IT'S NOT|YOUR *ARMS*",
+      "pos": "tr"
      },
      "scenes": [
       {
        "line": 1,
        "from_start": true,
-       "scene": "arms",
+       "scene": "curl",
        "opts": {
-        "bag": true,
-        "cam": "front",
-        "label": "NO HIPS IN IT",
+        "label": "ONLY ARMS",
         "mark": "only"
        }
       },
@@ -163,7 +182,40 @@
        "line": 2,
        "scene": "chain",
        "opts": {
-        "cam": "front",
+        "labels": [
+         [
+          "LEGS",
+          "legs",
+          "kneeR"
+         ],
+         [
+          "HIPS",
+          "hips",
+          "hipR"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    "C": {
+     "hook": {
+      "text": "WHERE *POWER* REALLY STARTS",
+      "pos": "tc"
+     },
+     "scenes": [
+      {
+       "line": 1,
+       "from_start": true,
+       "scene": "arms",
+       "opts": {
+        "bag": true
+       }
+      },
+      {
+       "line": 2,
+       "scene": "chain",
+       "opts": {
         "labels": [
          [
           "LEGS",
