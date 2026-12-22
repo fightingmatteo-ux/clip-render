@@ -43,7 +43,9 @@ def phrases(words, dur):
         size, extra, i = len(sent) // k, len(sent) % k, 0
         for j in range(k):
             n = size + (1 if j < extra else 0)
-            out.append({"t0": sent[i]["start"], "text": " ".join(x["text"] for x in sent[i:i + n])})
+            grp = sent[i:i + n]       # shown without the full stop or comma that ends it: subtitles, not a transcript
+            out.append({"t0": grp[0]["start"], "text": " ".join(x["text"] for x in grp),
+                        "words": [[x["text"].rstrip(".,") if x is grp[-1] else x["text"], x["start"]] for x in grp]})
             i += n
     for a, b in zip(out, out[1:]):
         a["t1"] = b["t0"]
@@ -91,7 +93,7 @@ def main():
     hook_html = "".join("<span>" + re.sub(r"\*(.+?)\*", r"<em>\1</em>", html.escape(p)) + "</span>" for p in parts)
     stamp_y = round(258 + len(parts) * size * 1.02 + 18)
     data = {"read": rid, "variant": var, "dur": dur, "glH": GL_H, "stampY": stamp_y, "windows": windows, "caps": phrases(words, dur)}
-    notes = "\n".join(f'    <img class="note" src="assets/notes/notes-{read["plan"]}-day{d}.png" alt="" />' for d in (1, 2, 3))
+    notes = "\n".join(f'  <div class="notewrap"><img class="note" src="assets/notes/notes-{read["plan"]}-day{d}.png" alt="" /></div>' for d in (1, 2, 3))
     page = (HERE / "work/template.html").read_text(encoding="utf-8")
     for k, val in {"__READ__": rid, "__VARIANT__": var, "__DUR__": f"{dur:.3f}", "__GLH__": str(GL_H), "__NOTES__": notes,
                    "__CAPTOP__": str(CAP_Y - 55), "__HOOKSIZE__": str(size), "__HOOKPOS__": hook["pos"], "__HOOKHTML__": hook_html,
