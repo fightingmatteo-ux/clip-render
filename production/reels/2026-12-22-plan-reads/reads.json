@@ -246,12 +246,12 @@
    "id": "cardio-a",
    "plan": "round-two-cardio",
    "shot": [
-    77.1,
+    77.15,
     92.02
    ],
    "loop": [
     76.4,
-    77.1
+    77.15
    ],
    "take": "round 1, the restart",
    "variants": {
