@@ -5,8 +5,8 @@
    "id": "power-a",
    "plan": "no-gym-power",
    "shot": [
-    6.82,
-    20.72
+    7.4,
+    20.7
    ],
    "take": "round 1",
    "variants": {
@@ -114,18 +114,22 @@
       }
      ]
     }
-   }
+   },
+   "loop": [
+    6.8,
+    7.4
+   ]
   },
   {
    "id": "power-b",
    "plan": "no-gym-power",
    "shot": [
-    26.52,
+    27.66,
     41.36
    ],
    "take": "round 1, take 1",
    "word_starts": {
-    "3": 1.14
+    "3": 27.66
    },
    "variants": {
     "A": {
@@ -232,7 +236,11 @@
       }
      ]
     }
-   }
+   },
+   "loop": [
+    26.52,
+    27.66
+   ]
   }
  ]
 }

@@ -59,7 +59,7 @@ def main():
     read = next(r for r in SPEC["reads"] if r["id"] == rid)
     v = read["variants"][var]
     words = json.loads((HERE / "work" / f"words_{rid}.json").read_text(encoding="utf-8"))
-    dur = round(read["shot"][1] - read["shot"][0], 3)
+    dur = words[-1]["end"]                    # the read, then the loop words (prep_aroll.py)
     line_t = lambda n: next((w["start"] for w in words if w["line"] >= n), dur)
     word_t = lambda n, word: next(w["start"] for w in words if w["line"] == n and norm(w["text"]) == norm(word))
     hook = v["hook"]

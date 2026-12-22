@@ -1,370 +1,370 @@
 [
  {
-  "text": "Because",
-  "start": 0,
-  "line": 0,
-  "said": "because",
-  "scripted": true,
-  "end": 0.42
- },
- {
   "text": "Nobody",
-  "start": 0.42,
   "line": 1,
   "said": "nobody",
   "scripted": true,
-  "end": 0.92
+  "start": 0.0,
+  "end": 0.34
  },
  {
   "text": "ever",
-  "start": 0.92,
   "line": 1,
   "said": "ever",
   "scripted": true,
-  "end": 1.3
+  "start": 0.34,
+  "end": 0.72
  },
  {
   "text": "got",
-  "start": 1.3,
   "line": 1,
   "said": "got",
   "scripted": true,
-  "end": 1.54
+  "start": 0.72,
+  "end": 0.96
  },
  {
   "text": "knocked",
-  "start": 1.54,
   "line": 1,
   "said": "knocked",
   "scripted": true,
-  "end": 1.8
+  "start": 0.96,
+  "end": 1.22
  },
  {
   "text": "out",
-  "start": 1.8,
   "line": 1,
   "said": "out",
   "scripted": true,
-  "end": 2.08
+  "start": 1.22,
+  "end": 1.5
  },
  {
   "text": "by",
-  "start": 2.08,
   "line": 1,
   "said": "by",
   "scripted": true,
-  "end": 2.24
+  "start": 1.5,
+  "end": 1.66
  },
  {
   "text": "a",
-  "start": 2.24,
   "line": 1,
   "said": "a",
   "scripted": true,
-  "end": 2.48
+  "start": 1.66,
+  "end": 1.9
  },
  {
   "text": "bench",
-  "start": 2.48,
   "line": 1,
   "said": "bench",
   "scripted": true,
-  "end": 2.7
+  "start": 1.9,
+  "end": 2.12
  },
  {
   "text": "press.",
-  "start": 2.7,
   "line": 1,
   "said": "press",
   "scripted": true,
-  "end": 3.52
+  "start": 2.12,
+  "end": 2.94
  },
  {
   "text": "A",
-  "start": 3.52,
   "line": 2,
   "said": "a",
   "scripted": true,
-  "end": 3.62
+  "start": 2.94,
+  "end": 3.04
  },
  {
   "text": "hard",
-  "start": 3.62,
   "line": 2,
   "said": "hard",
   "scripted": true,
-  "end": 3.84
+  "start": 3.04,
+  "end": 3.26
  },
  {
   "text": "punch",
-  "start": 3.84,
   "line": 2,
   "said": "punch",
   "scripted": true,
-  "end": 4.22
+  "start": 3.26,
+  "end": 3.64
  },
  {
   "text": "starts",
-  "start": 4.22,
   "line": 2,
   "said": "starts",
   "scripted": true,
-  "end": 4.66
+  "start": 3.64,
+  "end": 4.08
  },
  {
   "text": "at",
-  "start": 4.66,
   "line": 2,
   "said": "at",
   "scripted": true,
-  "end": 4.8
+  "start": 4.08,
+  "end": 4.22
  },
  {
   "text": "your",
-  "start": 4.8,
   "line": 2,
   "said": "your",
   "scripted": true,
-  "end": 4.94
+  "start": 4.22,
+  "end": 4.36
  },
  {
   "text": "back",
-  "start": 4.94,
   "line": 2,
   "said": "back",
   "scripted": true,
-  "end": 5.2
+  "start": 4.36,
+  "end": 4.62
  },
  {
   "text": "foot",
-  "start": 5.2,
   "line": 2,
   "said": "foot",
   "scripted": true,
-  "end": 5.5
+  "start": 4.62,
+  "end": 4.92
  },
  {
   "text": "and",
-  "start": 5.5,
   "line": 2,
   "said": "and",
   "scripted": true,
-  "end": 5.76
+  "start": 4.92,
+  "end": 5.18
  },
  {
   "text": "turns",
-  "start": 5.76,
   "line": 2,
   "said": "turns",
   "scripted": true,
-  "end": 6.1
+  "start": 5.18,
+  "end": 5.52
  },
  {
   "text": "through",
-  "start": 6.1,
   "line": 2,
   "said": "through",
   "scripted": true,
-  "end": 6.32
+  "start": 5.52,
+  "end": 5.74
  },
  {
   "text": "the",
-  "start": 6.32,
   "line": 2,
   "said": "the",
   "scripted": true,
-  "end": 6.5
+  "start": 5.74,
+  "end": 5.92
  },
  {
   "text": "hips.",
-  "start": 6.5,
   "line": 2,
   "said": "hips",
   "scripted": true,
-  "end": 6.97
+  "start": 5.92,
+  "end": 6.39
  },
  {
   "text": "So",
-  "start": 6.97,
   "line": 3,
   "said": "so",
   "scripted": true,
-  "end": 7.38
+  "start": 6.39,
+  "end": 6.8
  },
  {
   "text": "train",
-  "start": 7.38,
   "line": 3,
   "said": "train",
   "scripted": true,
-  "end": 7.74
+  "start": 6.8,
+  "end": 7.16
  },
  {
   "text": "that",
-  "start": 7.74,
   "line": 3,
   "said": "that",
   "scripted": true,
-  "end": 7.94
+  "start": 7.16,
+  "end": 7.36
  },
  {
   "text": "at",
-  "start": 7.94,
   "line": 3,
   "said": "at",
   "scripted": true,
-  "end": 8.14
+  "start": 7.36,
+  "end": 7.56
  },
  {
   "text": "home.",
-  "start": 8.14,
   "line": 3,
   "said": "home",
   "scripted": true,
-  "end": 8.36
+  "start": 7.56,
+  "end": 7.78
  },
  {
   "text": "Save",
-  "start": 8.36,
   "line": 4,
   "said": "save",
   "scripted": true,
-  "end": 8.76
+  "start": 7.78,
+  "end": 8.18
  },
  {
   "text": "this.",
-  "start": 8.76,
   "line": 4,
   "said": "this",
   "scripted": true,
-  "end": 9.08
+  "start": 8.18,
+  "end": 8.5
  },
  {
   "text": "Day",
-  "start": 9.08,
   "line": 4,
   "said": "day",
   "scripted": true,
-  "end": 9.42
+  "start": 8.5,
+  "end": 8.84
  },
  {
   "text": "one.",
-  "start": 9.42,
   "line": 4,
   "said": "one",
   "scripted": true,
-  "end": 9.68
+  "start": 8.84,
+  "end": 9.1
  },
  {
   "text": "Day",
-  "start": 9.68,
   "line": 4,
   "said": "day",
   "scripted": true,
-  "end": 9.94
+  "start": 9.1,
+  "end": 9.36
  },
  {
   "text": "two.",
-  "start": 9.94,
   "line": 4,
   "said": "two",
   "scripted": true,
-  "end": 10.18
+  "start": 9.36,
+  "end": 9.6
  },
  {
   "text": "Day",
-  "start": 10.18,
   "line": 4,
   "said": "day",
   "scripted": true,
-  "end": 10.48
+  "start": 9.6,
+  "end": 9.9
  },
  {
   "text": "three.",
-  "start": 10.48,
   "line": 4,
   "said": "three",
   "scripted": true,
-  "end": 11.12
+  "start": 9.9,
+  "end": 10.54
  },
  {
   "text": "Follow",
-  "start": 11.12,
   "line": 5,
   "said": "follow",
   "scripted": true,
-  "end": 11.52
+  "start": 10.54,
+  "end": 10.94
  },
  {
   "text": "and",
-  "start": 11.52,
   "line": 5,
   "said": "and",
   "scripted": true,
-  "end": 11.74
+  "start": 10.94,
+  "end": 11.16
  },
  {
   "text": "comment",
-  "start": 11.74,
   "line": 5,
   "said": "comment",
   "scripted": true,
-  "end": 11.94
+  "start": 11.16,
+  "end": 11.36
  },
  {
   "text": "PLAN",
-  "start": 11.94,
   "line": 5,
   "said": "plan",
   "scripted": true,
-  "end": 12.3
+  "start": 11.36,
+  "end": 11.72
  },
  {
   "text": "for",
-  "start": 12.3,
   "line": 5,
   "said": "for",
   "scripted": true,
-  "end": 12.5
+  "start": 11.72,
+  "end": 11.92
  },
  {
   "text": "the",
-  "start": 12.5,
   "line": 5,
   "said": "the",
   "scripted": true,
-  "end": 12.66
+  "start": 11.92,
+  "end": 12.08
  },
  {
   "text": "no",
-  "start": 12.66,
   "line": 5,
   "said": "no",
   "scripted": true,
-  "end": 12.84
+  "start": 12.08,
+  "end": 12.26
  },
  {
   "text": "gym",
-  "start": 12.84,
   "line": 5,
   "said": "gym",
   "scripted": true,
-  "end": 13.08
+  "start": 12.26,
+  "end": 12.5
  },
  {
   "text": "power",
-  "start": 13.08,
   "line": 5,
   "said": "power",
   "scripted": true,
-  "end": 13.36
+  "start": 12.5,
+  "end": 12.78
  },
  {
   "text": "plan.",
-  "start": 13.36,
   "line": 5,
   "said": "plan",
   "scripted": true,
-  "end": 13.86
+  "start": 12.78,
+  "end": 13.3
+ },
+ {
+  "text": "Because",
+  "line": 6,
+  "said": "because",
+  "scripted": true,
+  "start": 13.3,
+  "end": 13.9
  }
 ]
