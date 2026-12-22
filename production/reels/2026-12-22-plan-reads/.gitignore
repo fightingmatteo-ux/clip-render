@@ -1,0 +1,7 @@
+index.html
+snapshots/
+node_modules/
+assets/media/
+work/snaps/
+work/data_*.json
+renders/

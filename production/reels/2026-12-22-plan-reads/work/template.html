@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<title>plan read __READ__ __VARIANT__</title>
+<script src="assets/lib/gsap.min.js"></script>
+<style>
+@font-face { font-family: "Geist"; src: url("assets/fonts/Geist-latin.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+body { margin: 0; background: #0b0b0d; }
+#root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #0b0b0d; font-family: "Geist", sans-serif; }
+#aroll-wrap { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+#aroll { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+#panel { position: absolute; left: 0; top: 0; width: 1080px; height: __PANEL__px; opacity: 0; overflow: hidden;
+         background: radial-gradient(120% 90% at 50% 62%, #1d1d23 0%, #0b0b0d 72%); }
+#gl { position: absolute; left: 0; top: 0; width: 1080px; height: __PANEL__px; display: block; }
+#notebg { position: absolute; left: 0; top: 0; width: 1080px; height: __PANEL__px; background: #000; opacity: 0; }
+.note { position: absolute; left: 90px; top: 286px; width: 900px; opacity: 0; }
+.lab { position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap; font-weight: 800; font-size: 40px; line-height: 1;
+       letter-spacing: 0.5px; color: #fff; background: #e8112d; padding: 12px 18px 13px; border-radius: 10px; }
+.lab.big { font-size: 58px; padding: 16px 26px 18px; border-radius: 14px; }
+.dot { position: absolute; left: 0; top: 0; width: 18px; height: 18px; margin: -13px 0 0 -13px; border-radius: 50%; background: #e8112d;
+       border: 4px solid #fff; opacity: 0; }
+#hook { position: absolute; opacity: 0; font-weight: 900; text-transform: uppercase; letter-spacing: -1.5px; line-height: 1.02; }
+#hook span { display: block; }
+#hook em { font-style: normal; color: #e8112d; }
+#hook.top { left: 40px; width: 1000px; top: 304px; text-align: center; font-size: 86px; color: #0b0b0d; }
+#hook.panel-left { left: 64px; top: 296px; width: 620px; text-align: left; font-size: 92px; color: #fff; }
+#hook.panel-right { left: 316px; top: 296px; width: 700px; text-align: right; font-size: 84px; color: #fff; }
+#cap { position: absolute; left: 60px; width: 960px; top: 0; height: 110px; display: flex; align-items: center; justify-content: center; opacity: 0; }
+#cap-text { display: block; font-weight: 800; font-size: 66px; line-height: 1; letter-spacing: -0.5px; color: #fff; background: #0b0b0d;
+            padding: 20px 34px 24px; border-radius: 22px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="__DUR__">
+  <div id="aroll-wrap">
+    <video id="aroll" class="clip" src="assets/media/aroll___READ__.mp4" data-start="0" data-duration="__DUR__" data-track-index="0" muted playsinline></video>
+  </div>
+  <audio id="voice" src="assets/media/aroll___READ__.mp4" data-start="0" data-duration="__DUR__" data-track-index="5" data-volume="1"></audio>
+  <div id="panel">
+    <canvas id="gl" width="1080" height="__PANEL__"></canvas>
+    <div id="labels"></div>
+    <div id="notebg"></div>
+__NOTES__
+  </div>
+  <div id="hook" class="__HOOKPOS__">__HOOKHTML__</div>
+  <div id="cap"><span id="cap-text"></span></div>
+</div>
+<script>window.REEL = __DATA__;</script>
+<script type="module">
+import { createStage } from "./assets/scenes.js";
+const R = window.REEL, $ = (id) => document.getElementById(id);
+const wrap = $("aroll-wrap"), panel = $("panel"), gl = $("gl"), labels = $("labels"), notebg = $("notebg"), hook = $("hook"), cap = $("cap"), capText = $("cap-text");
+const notes = [...document.querySelectorAll(".note")];
+const stage = createStage(gl, 1080, R.panel);
+const pool = [];
+function label(i) {
+  while (pool.length <= i) {
+    const d = document.createElement("div"), l = document.createElement("div");
+    d.className = "dot"; l.className = "lab"; labels.append(d, l); pool.push({ d, l, text: "" });
+  }
+  return pool[i];
+}
+// Everything on screen is a pure function of the time: one call draws any frame.
+function apply(t) {
+  const w = R.windows.find((x) => t >= x.t0 && t < x.t1);
+  wrap.style.transform = w ? `translateY(${R.shift}px)` : "none";
+  panel.style.opacity = w ? 1 : 0;
+  const scene = w && w.type === "scene", note = w && w.type === "note";
+  gl.style.opacity = scene ? 1 : 0;
+  notebg.style.opacity = note ? 1 : 0;
+  notes.forEach((n, i) => (n.style.opacity = note && w.day === i ? 1 : 0));
+  const ls = scene ? stage.render(w.scene, w.opts, t - w.t0, w.marks) : [];
+  pool.forEach((p, i) => { if (i >= ls.length) { p.d.style.opacity = 0; p.l.style.opacity = 0; } });
+  ls.forEach((l, i) => {
+    const p = label(i);
+    if (p.text !== l.text) { p.l.textContent = l.text; p.text = l.text; }
+    p.l.className = l.big ? "lab big" : "lab";
+    const stamp = l.side === "sl" || l.side === "sr";
+    p.d.style.opacity = l.on && l.side === "l" ? 1 : 0; p.l.style.opacity = l.on ? 1 : 0;
+    p.d.style.transform = `translate(${l.x.toFixed(1)}px, ${l.y.toFixed(1)}px)`;
+    const lw = p.l.offsetWidth, lh = p.l.offsetHeight;
+    let x = l.side === "u" ? l.x - lw / 2 : l.x - lw - 30, y = l.side === "u" ? l.y - lh : l.y - lh / 2;
+    x = Math.max(24, Math.min(1080 - lw - 24, x)); y = Math.max(290, Math.min(R.panel - lh - 70, y));
+    if (stamp) { x = l.side === "sl" ? 64 : 1016 - lw; y = 516; }
+    p.l.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+  });
+  const h = R.hook;
+  hook.style.opacity = t >= h.t0 && t < h.t1 && (h.pos === "top" ? !w : scene) ? 1 : 0;
+  const c = R.caps.find((x) => t >= x.t0 && t < x.t1);
+  cap.style.opacity = c ? 1 : 0;
+  if (c && capText.textContent !== c.text) capText.textContent = c.text;
+  cap.style.top = (w ? R.panel - 62 : R.capY - 55) + "px";
+}
+const clock = { _t: 0, get t() { return this._t; }, set t(x) { this._t = x; apply(x); } };
+const tl = gsap.timeline({ paused: true });
+tl.to(clock, { t: R.dur, duration: R.dur, ease: "none" }, 0);
+window.addEventListener("hf-seek", (e) => apply(e.detail.time));
+await document.fonts.ready;
+apply(0);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

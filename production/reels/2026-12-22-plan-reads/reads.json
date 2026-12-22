@@ -1,0 +1,186 @@
+{
+ "batch": "batch-1",
+ "reads": [
+  {
+   "id": "power-a",
+   "plan": "no-gym-power",
+   "shot": [
+    6.82,
+    20.72
+   ],
+   "take": "round 1",
+   "variants": {
+    "A": {
+     "hook": {
+      "text": "TRAIN *THIS* INSTEAD",
+      "pos": "top"
+     }
+    },
+    "B": {
+     "hook": {
+      "text": "WHY LIFTERS|PUNCH *SOFT*",
+      "pos": "panel-left"
+     },
+     "scenes": [
+      {
+       "line": 1,
+       "from_start": true,
+       "scene": "bench",
+       "opts": {
+        "label": "0 KNOCKOUTS",
+        "mark": "knocked"
+       }
+      },
+      {
+       "line": 2,
+       "scene": "chain",
+       "opts": {
+        "labels": [
+         [
+          "BACK FOOT",
+          "back",
+          "footR"
+         ],
+         [
+          "HIPS",
+          "hips",
+          "hipR"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    "C": {
+     "hook": {
+      "text": "BIG CHEST,|*WEAK* PUNCH",
+      "pos": "panel-right"
+     },
+     "scenes": [
+      {
+       "line": 1,
+       "from_start": true,
+       "scene": "barbell",
+       "opts": {
+        "label": "KNOCKOUTS: 0",
+        "mark": "knocked"
+       }
+      },
+      {
+       "line": 2,
+       "scene": "chain",
+       "opts": {
+        "cam": "front",
+        "labels": [
+         [
+          "BACK FOOT",
+          "back",
+          "footR"
+         ],
+         [
+          "HIPS",
+          "hips",
+          "hipR"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "power-b",
+   "plan": "no-gym-power",
+   "shot": [
+    26.52,
+    41.36
+   ],
+   "take": "round 1, take 1",
+   "word_starts": {
+    "3": 1.14
+   },
+   "variants": {
+    "A": {
+     "hook": {
+      "text": "WAKE YOUR *HIPS* UP",
+      "pos": "top"
+     }
+    },
+    "B": {
+     "hook": {
+      "text": "IT'S NOT|YOUR *ARMS*",
+      "pos": "panel-left"
+     },
+     "scenes": [
+      {
+       "line": 1,
+       "from_start": true,
+       "scene": "arms",
+       "opts": {
+        "label": "ALL ARMS",
+        "mark": "only"
+       }
+      },
+      {
+       "line": 2,
+       "scene": "chain",
+       "opts": {
+        "labels": [
+         [
+          "LEGS",
+          "legs",
+          "kneeR"
+         ],
+         [
+          "HIPS",
+          "hips",
+          "hipR"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    "C": {
+     "hook": {
+      "text": "WHERE *POWER*|REALLY STARTS",
+      "pos": "panel-right"
+     },
+     "scenes": [
+      {
+       "line": 1,
+       "from_start": true,
+       "scene": "arms",
+       "opts": {
+        "bag": true,
+        "cam": "front",
+        "label": "NO HIPS IN IT",
+        "mark": "only"
+       }
+      },
+      {
+       "line": 2,
+       "scene": "chain",
+       "opts": {
+        "cam": "front",
+        "labels": [
+         [
+          "LEGS",
+          "legs",
+          "kneeR"
+         ],
+         [
+          "HIPS",
+          "hips",
+          "hipR"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
